@@ -1,6 +1,6 @@
 # HTML fixtures (saved store pages, NOT live data)
 
-Raw product pages fetched with a plain HTTP client on 2026-12-06 (~14:05 PT) for the
+Raw product pages fetched with a plain HTTP client on 2026-12-06 (~13:55 PT) for the
 hero shoe (Brooks Ghost 18, men's). Used only by tests/test_price_jsonld.py.
 Prices inside are a snapshot; the app always reads the live page.
 

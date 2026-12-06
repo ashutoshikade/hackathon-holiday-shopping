@@ -1,0 +1,43 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "finishline.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Finish Line",
+      "slug": "finishline.com",
+      "domain": "https://www.finishline.com/",
+      "id": 952
+    },
+    "tier": "explorer",
+    "verdict": "VERIFIED_OK",
+    "tested_count": 1219,
+    "working_count": 6,
+    "working_rate": 0.5935,
+    "last_verified_at": "2026-12-04T21:12:13.191Z",
+    "sensing_coverage_pct": 0.1869,
+    "freshness": "measured",
+    "capsule": "SimplyCodes tested Finish Line's public codes across 1219 recorded checkout tests, found 6 working codes, and records a 59.4% working rate over the codes it tested as of 2026-12-04. Its sensing coverage of that catalogue is 0.2%. That rate is a rate over codes SimplyCodes tested at checkout, not the merchant's redemption rate.",
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-12-04T21:12:13.191Z",
+      "ttl_seconds": 489871,
+      "expected_decay_rate": 0.121,
+      "freshness": "measured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:29.173Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for Finish Line: 1219 checkout tests, 6 working now, last tested 2026-12-04.\nSimplyCodes tested Finish Line's public codes across 1219 recorded checkout tests, found 6 working codes, and records a 59.4% working rate over the codes it tested as of 2026-12-04. Its sensing coverage of that catalogue is 0.2%. That rate is a rate over codes SimplyCodes tested at checkout, not the merchant's redemption rate.\nChannels observed: shopper_extension, expert_verification.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 738,
+  "recorded_at": "2026-12-06T21:46:29Z"
+}

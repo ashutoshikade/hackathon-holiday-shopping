@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app import settings
+from app import planner, settings
 from app.mcp_client import McpHub
 from app.models import CallEvent, RunFinished, RunStarted
 
@@ -50,11 +50,10 @@ async def run_pipeline(em: Emitter, params: dict[str, Any]) -> None:
     await em.emit("run_started", RunStarted(run_id=run_id, mode="LIVE" if mode == "live" else "REPLAY"))
     hub = McpHub(mode=mode, on_call=em.on_call)
     try:
-        from app.planner import run  # Phase 1 orchestrator
-        await run(em, hub, params)
-    except ImportError:
-        # Phase 0: one free live call proves the wire end to end.
-        await hub.call("deals", "get_merchant_verification", {"merchant": "nike.com"})
+        await planner.run(em, hub, params)
+    except Exception as e:  # never die silently mid-stream
+        await em.emit("banner", {"level": "error", "code": "internal_error",
+                                 "message": f"Run failed: {type(e).__name__}. Nothing after this point is claimed."})
     finally:
         await hub.aclose()
         await em.emit("run_finished", RunFinished(run_id=run_id, duration_ms=int((time.monotonic() - t0) * 1000)))

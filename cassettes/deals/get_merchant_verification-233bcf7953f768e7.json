@@ -1,0 +1,43 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "roadrunnersports.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Road Runner Sports",
+      "slug": "roadrunnersports.com",
+      "domain": "https://www.roadrunnersports.com/",
+      "id": 989
+    },
+    "tier": "explorer",
+    "verdict": "VERIFIED_OK",
+    "tested_count": 124,
+    "working_count": 3,
+    "working_rate": 0,
+    "last_verified_at": "2026-12-04T01:31:18.748Z",
+    "sensing_coverage_pct": 0.2222,
+    "freshness": "measured",
+    "capsule": "SimplyCodes tested Road Runner Sports's public codes across 124 recorded checkout tests, lists 3 codes as working, 2 of them with a recorded checkout success, and records a 0.0% working rate over the codes it tested as of 2026-12-04. Its sensing coverage of that catalogue is 0.2%. That rate is a rate over codes SimplyCodes tested at checkout, not the merchant's redemption rate.",
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-12-04T01:31:18.748Z",
+      "ttl_seconds": 388419,
+      "expected_decay_rate": 0.0327,
+      "freshness": "measured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:23.957Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for Road Runner Sports: 124 checkout tests, 3 listed as working (2 with a recorded checkout success), last tested 2026-12-04.\nSimplyCodes tested Road Runner Sports's public codes across 124 recorded checkout tests, lists 3 codes as working, 2 of them with a recorded checkout success, and records a 0.0% working rate over the codes it tested as of 2026-12-04. Its sensing coverage of that catalogue is 0.2%. That rate is a rate over codes SimplyCodes tested at checkout, not the merchant's redemption rate.\nChannels observed: automated_test, shopper_extension, expert_verification.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 683,
+  "recorded_at": "2026-12-06T21:46:24Z"
+}

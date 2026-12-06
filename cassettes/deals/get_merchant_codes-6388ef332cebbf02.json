@@ -1,0 +1,126 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_codes",
+  "args": {
+    "merchant": "roadrunnersports.com",
+    "limit": 5
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Road Runner Sports",
+      "slug": "roadrunnersports.com",
+      "domain": "https://www.roadrunnersports.com/",
+      "id": 989
+    },
+    "tier": "explorer",
+    "keyed": true,
+    "serving_mode": "reveal",
+    "attribution_mode": "on",
+    "holdout": false,
+    "platform_origin": "mcp_milecheck",
+    "verdict": "VERIFIED_OK",
+    "channels_observed": [
+      "automated_test",
+      "shopper_extension",
+      "expert_verification"
+    ],
+    "capsule": "SimplyCodes lists 3 codes as working, 2 of them with a recorded checkout success, at Road Runner Sports across 124 recorded checkout tests, as of 2026-12-04. A code without a recorded success is unproven: check each offer's verified field before relying on it.",
+    "offers": [
+      {
+        "code_ref": "75856046",
+        "title": "11% Off Womens Brooks Glycerin Stealthfit at Road Runner Sports",
+        "offer_type": "CODE",
+        "percent_off": 11,
+        "status": "green",
+        "verified": true,
+        "confidence": 0.8,
+        "success_rate": 0.8421,
+        "attempts": 19,
+        "checkout_tests": 0,
+        "success_score": 0.717391312122345,
+        "days_since_last_success": 30.6207,
+        "recent_success": 5,
+        "last_verified_at": "2026-12-01T14:06:21.483Z",
+        "success_rate_by_channel": {},
+        "store_url": "https://simplycodes.com/store/roadrunnersports.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "reveal_url": "https://simplycodes.com/r/roadrunnersports.com/75856046?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "action_kind": "reveal_code"
+      },
+      {
+        "code_ref": "76062886",
+        "title": "Free Shipping Storewide at Road Runner Sports",
+        "offer_type": "CODE",
+        "storewide": true,
+        "status": "green",
+        "verified": true,
+        "confidence": 0.8,
+        "success_rate": 0.25,
+        "attempts": 8,
+        "checkout_tests": 0,
+        "success_score": 0.4939417839050293,
+        "recent_success": 1,
+        "last_verified_at": "2026-12-04T01:31:21.119Z",
+        "success_rate_by_channel": {},
+        "store_url": "https://simplycodes.com/store/roadrunnersports.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "reveal_url": "https://simplycodes.com/r/roadrunnersports.com/76062886?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "action_kind": "reveal_code"
+      },
+      {
+        "code_ref": "77128451",
+        "title": "20% Off Select Items at Road Runner Sports",
+        "offer_type": "CODE",
+        "percent_off": 20,
+        "status": "yellow",
+        "verified": false,
+        "confidence": 0.874,
+        "success_rate": 0,
+        "attempts": 9,
+        "checkout_tests": 3,
+        "success_score": 0.2480000257492065,
+        "last_verified_at": null,
+        "success_rate_by_channel": {},
+        "store_url": "https://simplycodes.com/store/roadrunnersports.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "reveal_url": "https://simplycodes.com/r/roadrunnersports.com/77128451?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "action_kind": "reveal_code"
+      }
+    ],
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-12-04T01:31:21.119Z",
+      "ttl_seconds": 156532,
+      "expected_decay_rate": 0.0327,
+      "freshness": "measured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:48.308Z"
+    },
+    "deals": [
+      {
+        "action_kind": "shop_deal",
+        "deal_ref": null,
+        "title": "Shipping offer (conditions apply)",
+        "offer_type": "shipping_offer",
+        "percent_off": null,
+        "amount_off_cents": null,
+        "storewide": null,
+        "minimum_spend_cents": null,
+        "starts_on": null,
+        "ends_on": null,
+        "validity": "indeterminate",
+        "verified": false,
+        "store_url": "https://simplycodes.com/store/roadrunnersports.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "deal_url": "https://simplycodes.com/store/roadrunnersports.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal"
+      }
+    ],
+    "store_url": "https://simplycodes.com/store/roadrunnersports.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal"
+  },
+  "text": "SimplyCodes lists 3 codes as working at Road Runner Sports, 2 with a recorded checkout success, revealed on the merchant's SimplyCodes page.\nSimplyCodes lists 3 codes as working, 2 of them with a recorded checkout success, at Road Runner Sports across 124 recorded checkout tests, as of 2026-12-04. A code without a recorded success is unproven: check each offer's verified field before relying on it.\n1. 11% Off Womens Brooks Glycerin Stealthfit at Road Runner Sports, 84% success rate, last verified 2026-12-01. Reveal it at https://simplycodes.com/r/roadrunnersports.com/75856046?utm_source=mcp_milecheck&utm_medium=mcp_reveal\n2. Free Shipping Storewide at Road Runner Sports, 25% success rate, last verified 2026-12-04. Reveal it at https://simplycodes.com/r/roadrunnersports.com/76062886?utm_source=mcp_milecheck&utm_medium=mcp_reveal\n3. 20% Off Select Items at Road Runner Sports, unproven: no recorded checkout success in 9 attempts. Reveal it at https://simplycodes.com/r/roadrunnersports.com/77128451?utm_source=mcp_milecheck&utm_medium=mcp_reveal\nStore perks & ongoing savings (unverified; SimplyCodes tests codes, not store offers):\nD1. Shipping offer (conditions apply). Shop the deal at https://simplycodes.com/store/roadrunnersports.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal\nLinks are SimplyCodes affiliate links; SimplyCodes may earn a commission.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 2562,
+  "recorded_at": "2026-12-06T21:46:48Z"
+}

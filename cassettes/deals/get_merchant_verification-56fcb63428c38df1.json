@@ -1,0 +1,43 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "newbalance.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "New Balance",
+      "slug": "newbalance.com",
+      "domain": "https://www.newbalance.com/",
+      "id": 761
+    },
+    "tier": "explorer",
+    "verdict": "VERIFIED_OK",
+    "tested_count": 500,
+    "working_count": 2,
+    "working_rate": null,
+    "last_verified_at": "2026-12-05T15:33:53.869Z",
+    "sensing_coverage_pct": 0.1712,
+    "freshness": "unmeasured",
+    "capsule": "SimplyCodes tested New Balance's public codes across 500 recorded checkout tests, found 2 working codes, as of 2026-12-05. It has no measured working rate for New Balance: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.2%.",
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-12-05T15:33:53.869Z",
+      "ttl_seconds": 1526273,
+      "expected_decay_rate": 0.023,
+      "freshness": "unmeasured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:18.953Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for New Balance: 500 checkout tests, 2 working now, last tested 2026-12-05.\nSimplyCodes tested New Balance's public codes across 500 recorded checkout tests, found 2 working codes, as of 2026-12-05. It has no measured working rate for New Balance: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.2%.\nChannels observed: shopper_extension, expert_verification.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 765,
+  "recorded_at": "2026-12-06T21:46:19Z"
+}

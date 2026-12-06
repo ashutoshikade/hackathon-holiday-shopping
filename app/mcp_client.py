@@ -83,6 +83,28 @@ def redact_args(args: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def classify(structured: dict[str, Any] | None, text: str | None, is_err: bool
+             ) -> tuple[str | None, str | None, float | None]:
+    """Typed error code from a tool result: error / refusal / status fields."""
+    code = msg = None
+    retry_after = None
+    if isinstance(structured, dict):
+        err = structured.get("error")
+        if isinstance(err, dict):
+            code, msg = err.get("code") or err.get("error"), err.get("message")
+        elif isinstance(err, str):
+            code, msg = err, structured.get("message") or structured.get("reason")
+        if not code and isinstance(structured.get("refusal"), str):
+            code = structured["refusal"]
+        ra = structured.get("retry_after")
+        retry_after = float(ra) if isinstance(ra, (int, float)) else None
+    if code and not msg and text:
+        msg = text[:300]
+    if is_err and not code:
+        code, msg = "tool_error", (text or "")[:300]
+    return code, msg, retry_after
+
+
 def cassette_path(server: str, tool: str, args: dict[str, Any]) -> Path:
     canon = json.dumps({"server": server, "tool": tool, "args": args}, sort_keys=True)
     h = hashlib.sha256(canon.encode()).hexdigest()[:16]
@@ -246,6 +268,9 @@ class McpHub:
                               error_code="no_cassette", error_message=f"no recording for {tool}",
                               replayed=True)
         d = json.loads(p.read_text())
+        if d.get("error_code") == "tool_error":  # reclassify older recordings
+            code, msg, ra = classify(d.get("structured"), d.get("text"), True)
+            d.update(error_code=code, error_message=msg, retry_after=ra)
         return ToolResult(**{**d, "replayed": True})
 
     async def _live(self, server: str, tool: str, args: dict[str, Any]) -> ToolResult:
@@ -285,18 +310,6 @@ class McpHub:
             except json.JSONDecodeError:
                 pass
         is_err = bool(result.get("isError"))
-        code = msg = None
-        retry_after = None
-        if isinstance(structured, dict):
-            err = structured.get("error")
-            if isinstance(err, dict):
-                code, msg = err.get("code") or err.get("error"), err.get("message")
-            elif isinstance(err, str):
-                code, msg = err, structured.get("message") or structured.get("reason")
-            ra = structured.get("retry_after")
-            retry_after = float(ra) if isinstance(ra, (int, float)) else None
-        if is_err and not code:
-            code = "tool_error"
-            msg = (text or "")[:200]
+        code, msg, retry_after = classify(structured, text, is_err)
         return ToolResult(server, tool, args, ok=not is_err and code is None, structured=structured,
                           text=text, error_code=code, error_message=msg, retry_after=retry_after)

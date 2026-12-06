@@ -1,0 +1,45 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "brooksrunning.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Brooks Running",
+      "slug": "brooksrunning.com",
+      "domain": "https://www.brooksrunning.com/en_us",
+      "id": 1572
+    },
+    "tier": "explorer",
+    "verdict": "CONFIDENT_NO",
+    "tested_count": 85,
+    "working_count": 0,
+    "working_rate": null,
+    "last_verified_at": "2026-11-16T18:59:05.364Z",
+    "sensing_coverage_pct": 0,
+    "freshness": "stale",
+    "capsule": "SimplyCodes tested Brooks Running's public codes across 85 recorded checkout tests, found 0 working codes, as of 2026-11-16. It has no measured working rate for Brooks Running: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.0%.",
+    "caveats": [
+      "stale_upstream"
+    ],
+    "meta": {
+      "verified_at": "2026-11-16T18:59:05.364Z",
+      "ttl_seconds": "unmeasured",
+      "expected_decay_rate": "unmeasured",
+      "freshness": "stale",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:15.777Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for Brooks Running: 85 checkout tests, 0 working now, last tested 2026-11-16.\nSimplyCodes tested Brooks Running's public codes across 85 recorded checkout tests, found 0 working codes, as of 2026-11-16. It has no measured working rate for Brooks Running: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.0%.\nChannels observed: scssl_catalog.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 2170,
+  "recorded_at": "2026-12-06T21:46:16Z"
+}

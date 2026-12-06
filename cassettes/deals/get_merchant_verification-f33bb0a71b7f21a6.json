@@ -1,0 +1,45 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "fleetfeet.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Fleet Feet",
+      "slug": "fleetfeet.com",
+      "domain": "https://www.fleetfeet.com/",
+      "id": 76977
+    },
+    "tier": "explorer",
+    "verdict": "UNTESTED",
+    "tested_count": 89,
+    "working_count": null,
+    "working_rate": null,
+    "last_verified_at": "2026-11-17T15:01:08.477Z",
+    "sensing_coverage_pct": 0.2667,
+    "freshness": "unmeasured",
+    "capsule": "SimplyCodes tested Fleet Feet's public codes across 89 recorded checkout tests, asserts no working-code count (unknown, not zero), as of 2026-11-17. It has no measured working rate for Fleet Feet: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.3%.",
+    "caveats": [
+      "unverified_codes"
+    ],
+    "meta": {
+      "verified_at": "2026-11-17T15:01:08.477Z",
+      "ttl_seconds": "unmeasured",
+      "expected_decay_rate": "unmeasured",
+      "freshness": "unmeasured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:24.929Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for Fleet Feet: 89 checkout tests, no working-code count asserted, last tested 2026-11-17.\nSimplyCodes tested Fleet Feet's public codes across 89 recorded checkout tests, asserts no working-code count (unknown, not zero), as of 2026-11-17. It has no measured working rate for Fleet Feet: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.3%.\nChannels observed: shopper_extension.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 716,
+  "recorded_at": "2026-12-06T21:46:25Z"
+}

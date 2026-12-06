@@ -1,0 +1,43 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "zappos.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Zappos",
+      "slug": "zappos.com",
+      "domain": "https://www.zappos.com/",
+      "id": 5112
+    },
+    "tier": "explorer",
+    "verdict": "VERIFIED_OK",
+    "tested_count": 1052,
+    "working_count": 2,
+    "working_rate": 0.0094,
+    "last_verified_at": "2026-12-05T17:53:54.638Z",
+    "sensing_coverage_pct": 0.43,
+    "freshness": "unmeasured",
+    "capsule": "SimplyCodes tested Zappos's public codes across 1052 recorded checkout tests, lists 2 codes as working, none with a recorded checkout success, and records a 0.9% working rate over the codes it tested as of 2026-12-05. Its sensing coverage of that catalogue is 0.4%. That rate is a rate over codes SimplyCodes tested at checkout, not the merchant's redemption rate.",
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-12-05T17:53:54.638Z",
+      "ttl_seconds": "unmeasured",
+      "expected_decay_rate": "unmeasured",
+      "freshness": "unmeasured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:19.953Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for Zappos: 1052 checkout tests, 2 listed as working (none with a recorded checkout success), last tested 2026-12-05.\nSimplyCodes tested Zappos's public codes across 1052 recorded checkout tests, lists 2 codes as working, none with a recorded checkout success, and records a 0.9% working rate over the codes it tested as of 2026-12-05. Its sensing coverage of that catalogue is 0.4%. That rate is a rate over codes SimplyCodes tested at checkout, not the merchant's redemption rate.\nChannels observed: shopper_extension, automated_test, expert_verification.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 728,
+  "recorded_at": "2026-12-06T21:46:20Z"
+}

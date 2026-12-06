@@ -1,0 +1,43 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "amazon.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Amazon",
+      "slug": "amazon.com",
+      "domain": "https://www.amazon.com/",
+      "id": 5081
+    },
+    "tier": "explorer",
+    "verdict": "VERIFIED_OK",
+    "tested_count": 72,
+    "working_count": 2,
+    "working_rate": null,
+    "last_verified_at": "2026-03-10T16:04:52.655Z",
+    "sensing_coverage_pct": 0.0346,
+    "freshness": "unmeasured",
+    "capsule": "SimplyCodes tested Amazon's public codes across 72 recorded checkout tests, lists 2 codes as working, 1 of them with a recorded checkout success, as of 2026-03-10. It has no measured working rate for Amazon: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.0%.",
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-03-10T16:04:52.655Z",
+      "ttl_seconds": "unmeasured",
+      "expected_decay_rate": "unmeasured",
+      "freshness": "unmeasured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:28.187Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for Amazon: 72 checkout tests, 2 listed as working (1 with a recorded checkout success), last tested 2026-03-10.\nSimplyCodes tested Amazon's public codes across 72 recorded checkout tests, lists 2 codes as working, 1 of them with a recorded checkout success, as of 2026-03-10. It has no measured working rate for Amazon: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.0%.\nChannels observed: expert_verification.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 761,
+  "recorded_at": "2026-12-06T21:46:28Z"
+}

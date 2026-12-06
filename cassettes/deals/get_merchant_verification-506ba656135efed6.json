@@ -1,0 +1,43 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "runningwarehouse.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Running Warehouse",
+      "slug": "runningwarehouse.com",
+      "domain": "https://www.runningwarehouse.com/",
+      "id": 45196
+    },
+    "tier": "explorer",
+    "verdict": "VERIFIED_OK",
+    "tested_count": 75,
+    "working_count": 2,
+    "working_rate": null,
+    "last_verified_at": "2026-11-14T10:27:28.609Z",
+    "sensing_coverage_pct": 0.0615,
+    "freshness": "unmeasured",
+    "capsule": "SimplyCodes tested Running Warehouse's public codes across 75 recorded checkout tests, found 2 working codes, as of 2026-11-14. It has no measured working rate for Running Warehouse: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.1%.",
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-11-14T10:27:28.609Z",
+      "ttl_seconds": 74587,
+      "expected_decay_rate": 0.0466,
+      "freshness": "unmeasured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:46:21.004Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for Running Warehouse: 75 checkout tests, 2 working now, last tested 2026-11-14.\nSimplyCodes tested Running Warehouse's public codes across 75 recorded checkout tests, found 2 working codes, as of 2026-11-14. It has no measured working rate for Running Warehouse: the rate is unmeasured, not zero, so none is stated. Its sensing coverage of that catalogue is 0.1%.\nChannels observed: automated_test, expert_verification.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 665,
+  "recorded_at": "2026-12-06T21:46:21Z"
+}

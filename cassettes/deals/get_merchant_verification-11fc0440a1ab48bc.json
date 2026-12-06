@@ -1,0 +1,21 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "hoka.com"
+  },
+  "ok": false,
+  "structured": {
+    "refusal": "merchant_not_found",
+    "tool": "get_merchant_verification",
+    "tier": "explorer",
+    "signup_url": "https://auth.axioms.ai/",
+    "merchant": "hoka.com"
+  },
+  "text": "SimplyCodes has no verification record for \"hoka.com\", so there is nothing to report and no verdict is implied. Domains are matched verbatim against the merchant's exact storefront domain and are never searched, so retry with the full brand name as shoppers say it (for example \"Yoto\" or \"Nike\"). This did not count against your daily cap.",
+  "error_code": "tool_error",
+  "error_message": "SimplyCodes has no verification record for \"hoka.com\", so there is nothing to report and no verdict is implied. Domains are matched verbatim against the merchant's exact storefront domain and are neve",
+  "retry_after": null,
+  "latency_ms": 800,
+  "recorded_at": "2026-12-06T21:46:17Z"
+}

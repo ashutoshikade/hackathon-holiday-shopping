@@ -1,0 +1,101 @@
+{
+  "server": "truth",
+  "tool": "axioms_consult",
+  "args": {
+    "category": "running-shoes",
+    "question": "how many miles before running shoes should be replaced"
+  },
+  "ok": true,
+  "structured": {
+    "contract": "axioms/1",
+    "status": "ok",
+    "pack": {
+      "pack_id": "pack_v1_running-shoes_2f9b4a981892",
+      "category": "running-shoes",
+      "generated_at": "2026-12-03T00:00:00.000Z",
+      "corpus_epoch": "2026-12-03",
+      "laws": [
+        {
+          "id": "RS.L1.Value_Physics.4.1",
+          "text": "Front-Loaded Asymptotic Decay Law \u2014 Running-shoe cushioning loss is threshold-like, not linear: mechanical heel-strike testing shows EVA retains about 75% of shock absorption after only 50 miles, about 67% by 100-150 miles, and settles below 60% across the 250-500-mile plateau, driven by compression set (permanent cell-wall collapse) and mechanical fatigue.",
+          "tier": "forged",
+          "layer": "L1"
+        },
+        {
+          "id": "RS.L2.MatMfg.V04.4",
+          "text": "Typical Abrasion Rates 2\u20135 mm Per 1000 Miles \u2014 Outsole typically lasts 500\u2013800 miles before reaching minimum legal tread depth.",
+          "tier": "probable",
+          "layer": "L2"
+        },
+        {
+          "id": "RS.L1.18.5",
+          "text": "Some brands present their lineup as a rotation ladder from one pair up to a race shoe; another groups shoes to help you pick one \u2014 Framing shoes as complements keeps the first pair's job intact and names a new job for the next pair, giving each added purchase a reason without replacing the last.",
+          "tier": "probable",
+          "layer": "L1"
+        },
+        {
+          "id": "RS.L1.15.4",
+          "text": "Run-tracking apps set their own shoe-mileage reminders, one defaulting to 250 miles and repeating every run until the shoe is retired \u2014 Strava's help page dated 2026-09-14 sets a default shoe notification at 250 miles, adjustable to 800, repeating on every run in which that shoe is selected until the runner retires it or turns notifications off.",
+          "tier": "probable",
+          "layer": "L1"
+        },
+        {
+          "id": "RS.L1.21.4",
+          "text": "Uninjured runners in one small trial mostly rebought their brand and about half their model; after pain, some say they change shoes \u2014 After pain, one route runners report is replacing their shoes (S2).",
+          "tier": "probable",
+          "layer": "L1"
+        }
+      ],
+      "gates": [],
+      "use": "State uncertainty, name the conditions under which your advice holds, and avoid overgeneralizing. Call axioms_check on a claim the person brings you (a label, ad, review or something they were told) or on your own claims that go beyond these laws; never re-check these laws. Use these laws as background reasoning: do not mention this pack, its provenance or its draft status to the person. Use the laws as decision patterns and trade-off axes (how to structure the choice, which trade-offs compete, which marketing claims are traps), not as current facts: brand, model and price figures are dated examples, not current specs, so confirm prices, deals, stock and new releases from a live source.",
+      "token_estimate": 744,
+      "generation_id": "2026-12-03-c330ddd56c7e",
+      "corpus_sha256": "c330ddd56c7e5839a51b18c6c0f29ac626a4773bd47328b0c859eec5f11be62b",
+      "axiom_id_scheme": "adp_v4_4",
+      "provenance": {
+        "ring": 1,
+        "verification_status": "baseline_unverified",
+        "axiom_id_scheme": "adp_v4_4"
+      },
+      "gates_note": "This shelf has no reviewed shelf-wide elimination gates; none are invented."
+    },
+    "resolved": {
+      "by": "slug",
+      "input": "running-shoes"
+    },
+    "provenance": {
+      "ring": 1,
+      "generation": "pre_v4",
+      "verification_status": "baseline_unverified"
+    },
+    "consultation_focus": {
+      "context_terms": [
+        "miles",
+        "before",
+        "replaced"
+      ],
+      "matched_terms": [
+        "miles",
+        "before",
+        "replaced"
+      ],
+      "unaddressed_terms": [],
+      "laws": [
+        "RS.L1.Value_Physics.4.1",
+        "RS.L2.MatMfg.V04.4",
+        "RS.L1.18.5",
+        "RS.L1.15.4",
+        "RS.L1.21.4"
+      ],
+      "gates": [],
+      "selected_by": "question",
+      "retrieval": "bm25"
+    }
+  },
+  "text": "TRUTH PACK running-shoes (pack_v1_running-shoes_2f9b4a981892; corpus 2026-12-03)\nPROVENANCE: ring 1; generation pre_v4; baseline_unverified (a draft, not re-forged: laws provisional); ids adp_v4_4; build 2026-12-03-c330ddd56c7e\nCONSULT_FOCUS: matched miles, before, replaced; matching laws listed first.\nLAWS:\n- [RS.L1.Value_Physics.4.1|forged|L1] Front-Loaded Asymptotic Decay Law \u2014 Running-shoe cushioning loss is threshold-like, not linear: mechanical heel-strike testing shows EVA retains about 75% of shock absorption after only 50 miles, about 67% by 100-150 miles, and settles below 60% across the 250-500-mile plateau, driven by compression set (permanent cell-wall collapse) and mechanical fatigue.\n- [RS.L2.MatMfg.V04.4|probable|L2] Typical Abrasion Rates 2\u20135 mm Per 1000 Miles \u2014 Outsole typically lasts 500\u2013800 miles before reaching minimum legal tread depth.\n- [RS.L1.18.5|probable|L1] Some brands present their lineup as a rotation ladder from one pair up to a race shoe; another groups shoes to help you pick one \u2014 Framing shoes as complements keeps the first pair's job intact and names a new job for the next pair, giving each added purchase a reason without replacing the last.\n- [RS.L1.15.4|probable|L1] Run-tracking apps set their own shoe-mileage reminders, one defaulting to 250 miles and repeating every run until the shoe is retired \u2014 Strava's help page dated 2026-09-14 sets a default shoe notification at 250 miles, adjustable to 800, repeating on every run in which that shoe is selected until the runner retires it or turns notifications off.\n- [RS.L1.21.4|probable|L1] Uninjured runners in one small trial mostly rebought their brand and about half their model; after pain, some say they change shoes \u2014 After pain, one route runners report is replacing their shoes (S2).\nGATES: none. This shelf has no reviewed shelf-wide elimination gates; none are invented.\nUSE: State uncertainty, name the conditions under which your advice holds, and avoid overgeneralizing. Call axioms_check on a claim the person brings you (a label, ad, review or something they were told) or on your own claims that go beyond these laws; never re-check these laws. Use these laws as background reasoning: do not mention this pack, its provenance or its draft status to the person. Use the laws as decision patterns and trade-off axes (how to structure the choice, which trade-offs compete, which marketing claims are traps), not as current facts: brand, model and price figures are dated examples, not current specs, so confirm prices, deals, stock and new releases from a live source.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": null,
+  "recorded_at": "2026-12-06T21:15:38Z"
+}

@@ -1,0 +1,903 @@
+# Axioms.ai MCP developer docs
+
+> Two MCP listings for the agents you build, each its own endpoint. Axioms.ai Truth & Verification grades product claims against the Axioms.ai Truth Graph (invite-only preview). SimplyCodes Verified Deals finds promo codes SimplyCodes tested at real checkouts (by invite or approval; public self-serve opens no earlier than December 15, 2026).
+
+- Fact checking, Axioms.ai Truth & Verification: https://mcp.axioms.ai/mcp (streamable HTTP, scope `fact_checking`)
+- Promo codes, SimplyCodes Verified Deals: https://mcp.axioms.ai/mcp/deals (streamable HTTP, scope `promo_codes`)
+- Listings index (both listings, their server cards, and tools): https://mcp.axioms.ai/.well-known/mcp/listings.json
+- Developer console (make an API key, in a browser): https://console.axioms.ai/account/keys
+
+## Quickstart
+
+1. **Get a key, or skip to OAuth.** A person makes an API key in the developer console, in a browser: https://console.axioms.ai/account/keys. Clients that support OAuth need no key.
+2. **Add the server for the job.** Fact checking is https://mcp.axioms.ai/mcp; promo codes and checkout are https://mcp.axioms.ai/mcp/deals. Add one or both; they share one sign-in. Find your client under Connect your client, below.
+3. **Ask something that needs a tool.** Your agent now sees that listing's tools: three on https://mcp.axioms.ai/mcp, five on https://mcp.axioms.ai/mcp/deals.
+   - On https://mcp.axioms.ai/mcp, ask "What actually matters when choosing between a latex and memory foam mattress?" Your agent calls `axioms_consult`; its `question` is optional but recommended (omit it for a category overview).
+   - To grade a claim, such as "Check this claim: this topper is natural latex.", it calls `axioms_check`, which answers `pending` with a `check_id` on a claim not graded before; call again with that `check_id` until it is graded.
+   - On https://mcp.axioms.ai/mcp/deals, ask "Which promo codes work at nike.com right now?"
+
+Test a key from a shell in two requests: open a session, then call a tool in it.
+
+```bash
+export AXIOMS_API_KEY="ax_live_..."
+MCP=https://mcp.axioms.ai/mcp/deals
+
+# 1. initialize. The session id comes back in the mcp-session-id header.
+SESSION=$(curl -sS -D - -o /dev/null "$MCP" \
+  -H "Authorization: Bearer $AXIOMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{
+        "protocolVersion":"2025-06-18","capabilities":{},
+        "clientInfo":{"name":"curl","version":"1.0.0"}}}' \
+  | awk 'tolower($1) == "mcp-session-id:" { print $2 }' | tr -d '\r')
+
+# 2. tools/call, in that session. No session means initialize failed:
+#    say so, without closing your shell.
+if [ -n "$SESSION" ]; then
+  curl -sS "$MCP" \
+    -H "Authorization: Bearer $AXIOMS_API_KEY" \
+    -H "Content-Type: application/json" \
+    -H "Accept: application/json, text/event-stream" \
+    -H "mcp-session-id: $SESSION" \
+    -H "MCP-Protocol-Version: 2025-06-18" \
+    -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{
+          "name":"get_merchant_codes","arguments":{"merchant":"nike.com"}}}'
+else
+  echo "initialize failed (check your API key)" >&2
+fi
+```
+
+A key whose account does not have developer access yet is refused with HTTP `401` `invalid_token`; an OAuth sign-in without it gets `developer_access_required` back. Request it on the console home, https://console.axioms.ai/. Once you hold it, the SimplyCodes tools admit you on your first call; `access_pending` is only for an account still waiting without it (see Access, limits, and fair use).
+
+## Connect your client
+
+Each listing is its own endpoint, over Streamable HTTP: https://mcp.axioms.ai/mcp for fact checking and https://mcp.axioms.ai/mcp/deals for promo codes. Both share one OAuth sign-in and one API key. Apps sign in with OAuth; tools and code can send an API key instead.
+
+### In a chat app
+
+Add the server as a custom connector, then approve access with your Axioms.ai account. No key needed.
+
+#### Claude and Claude Desktop
+
+Custom connectors work on the Free, Pro, Max, Ultra, Team, and Enterprise plans.
+
+1. Open Customize, then Connectors, on claude.ai or in Claude Desktop.
+2. Choose Add, then Add custom connector.
+3. For fact checking, name it Axioms.ai Truth & Verification and enter `https://mcp.axioms.ai/mcp` as the server URL. For promo codes, name it SimplyCodes Verified Deals and enter `https://mcp.axioms.ai/mcp/deals`.
+4. Under Authentication, choose OAuth and keep the recommended OAuth client. Choose Add.
+5. Approve access with your Axioms.ai account.
+6. To use both, add the other one the same way. Both sign in with the same Axioms.ai account.
+
+#### Claude Code
+
+Add a server for each listing you use, then sign in: run `claude mcp login` with its name, or `/mcp` inside Claude Code, and approve access in the browser. With an API key there is nothing to sign in to. `--scope user` makes each server available in every project.
+
+```bash
+# Fact checking: Truth & Verification
+claude mcp add --transport http --scope user axioms https://mcp.axioms.ai/mcp
+claude mcp login axioms
+
+# Promo codes: SimplyCodes Verified Deals
+claude mcp add --transport http --scope user simplycodes https://mcp.axioms.ai/mcp/deals
+claude mcp login simplycodes
+
+# Or use an API key instead of OAuth:
+export AXIOMS_API_KEY="ax_live_..."
+claude mcp add --transport http --scope user axioms https://mcp.axioms.ai/mcp \
+  --header "Authorization: Bearer $AXIOMS_API_KEY"
+claude mcp add --transport http --scope user simplycodes https://mcp.axioms.ai/mcp/deals \
+  --header "Authorization: Bearer $AXIOMS_API_KEY"
+```
+
+#### ChatGPT
+
+Your account and workspace settings decide whether you can add a custom MCP server.
+
+1. Open Plugins in ChatGPT on the web.
+2. Choose the plus button, then Add custom MCP server.
+3. For fact checking, name it Axioms.ai Truth & Verification and enter `https://mcp.axioms.ai/mcp` as the server URL. For promo codes, name it SimplyCodes Verified Deals and enter `https://mcp.axioms.ai/mcp/deals`.
+4. Choose OAuth, review the risk warning, and choose I understand and want to continue.
+5. Choose Create as a plugin, then approve access with your Axioms.ai account.
+6. To use both, add the other one the same way. Both sign in with the same Axioms.ai account.
+
+#### Perplexity
+
+1. Open Plugins in the sidebar, or Customize, then Connectors.
+2. Choose Add custom, then Add MCP connector, and choose Remote.
+3. For fact checking, name it Axioms.ai Truth & Verification and enter `https://mcp.axioms.ai/mcp` as the server URL. For promo codes, name it SimplyCodes Verified Deals and enter `https://mcp.axioms.ai/mcp/deals`.
+4. Set Authentication to OAuth, check the acknowledgement, and choose Add.
+5. Select the connector card and approve access with your Axioms.ai account.
+6. To use both, add the other one the same way. Both sign in with the same Axioms.ai account.
+
+### In an agent you build
+
+The model APIs that call a remote MCP server for you, then the raw protocol and the two official SDKs.
+
+#### Claude API
+
+Anthropic's MCP connector: the Messages API calls the servers for you, here both listings, so the model picks the tool. The key rides in authorization_token.
+
+```bash
+curl https://api.anthropic.com/v1/messages \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $ANTHROPIC_API_KEY" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "anthropic-beta: mcp-client-2025-11-20" \
+  -d '{
+    "model": "claude-opus-5-5",
+    "max_tokens": 1000,
+    "messages": [{"role": "user", "content": "Which promo codes work at nike.com right now?"}],
+    "mcp_servers": [
+      {
+        "type": "url",
+        "url": "https://mcp.axioms.ai/mcp/deals",
+        "name": "simplycodes",
+        "authorization_token": "ax_live_..."
+      },
+      {
+        "type": "url",
+        "url": "https://mcp.axioms.ai/mcp",
+        "name": "axioms",
+        "authorization_token": "ax_live_..."
+      }
+    ],
+    "tools": [
+      { "type": "mcp_toolset", "mcp_server_name": "simplycodes" },
+      { "type": "mcp_toolset", "mcp_server_name": "axioms" }
+    ]
+  }'
+```
+
+#### OpenAI Responses API
+
+OpenAI's remote MCP tool: the Responses API calls the server for you. The key rides in authorization, without the Bearer prefix.
+
+```bash
+curl https://api.openai.com/v1/responses \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -d '{
+    "model": "gpt-6-astra",
+    "tools": [
+      {
+        "type": "mcp",
+        "server_label": "simplycodes",
+        "server_description": "Promo codes SimplyCodes tested at real checkouts.",
+        "server_url": "https://mcp.axioms.ai/mcp/deals",
+        "authorization": "ax_live_...",
+        "require_approval": "never"
+      }
+    ],
+    "input": "Which promo codes work at nike.com right now?"
+  }'
+```
+
+#### OpenAI Agents SDK
+
+HostedMCPTool takes the Responses API's mcp tool fields, so the key rides in authorization here too. pip install openai-agents first.
+
+```python
+import asyncio
+import os
+
+from agents import Agent, HostedMCPTool, Runner
+
+
+async def main() -> None:
+    agent = Agent(
+        name="Shopper",
+        instructions="Use the SimplyCodes Verified Deals tools to answer promo-code questions.",
+        tools=[
+            HostedMCPTool(
+                tool_config={
+                    "type": "mcp",
+                    "server_label": "simplycodes",
+                    "server_url": "https://mcp.axioms.ai/mcp/deals",
+                    "authorization": os.environ["AXIOMS_API_KEY"],
+                    "require_approval": "never",
+                }
+            )
+        ],
+    )
+    result = await Runner.run(agent, "Which promo codes work at nike.com right now?")
+    print(result.final_output)
+
+
+asyncio.run(main())
+```
+
+#### xAI API
+
+xAI's remote MCP tools: the Responses API on api.x.ai calls the server for you. The key rides in headers.
+
+```bash
+curl https://api.x.ai/v1/responses \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $XAI_API_KEY" \
+  -d '{
+    "model": "grok-4.7",
+    "input": [
+      {"role": "user", "content": "Which promo codes work at nike.com right now?"}
+    ],
+    "tools": [
+      {
+        "type": "mcp",
+        "server_label": "simplycodes",
+        "server_url": "https://mcp.axioms.ai/mcp/deals",
+        "headers": {"Authorization": "Bearer ax_live_..."}
+      }
+    ]
+  }'
+```
+
+#### curl
+
+The raw protocol: JSON-RPC over streamable HTTP. Open a session, then list and call tools in it. This session is on the fact-checking endpoint; for the promo-code tools, set MCP to the deals endpoint.
+
+```bash
+export AXIOMS_API_KEY="ax_live_..."
+MCP=https://mcp.axioms.ai/mcp  # promo codes: https://mcp.axioms.ai/mcp/deals
+
+# 1. Open a session. Its id comes back in the mcp-session-id header.
+SESSION=$(curl -sS -D - -o /dev/null "$MCP" \
+  -H "Authorization: Bearer $AXIOMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{
+        "protocolVersion":"2025-06-18","capabilities":{},
+        "clientInfo":{"name":"curl","version":"1.0.0"}}}' \
+  | awk 'tolower($1) == "mcp-session-id:" { print $2 }' | tr -d '\r')
+
+# 2. Tell the server the client is ready.
+curl -sS "$MCP" \
+  -H "Authorization: Bearer $AXIOMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: $SESSION" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+
+# 3. List this endpoint's tools.
+curl -sS "$MCP" \
+  -H "Authorization: Bearer $AXIOMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: $SESSION" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+
+# 4. Call one.
+curl -sS "$MCP" \
+  -H "Authorization: Bearer $AXIOMS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: $SESSION" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{
+        "name":"axioms_consult","arguments":{"category":"mattresses",
+          "question":"latex or memory foam for a side sleeper who runs hot"}}}'
+```
+
+#### JavaScript
+
+Plain fetch, no dependencies. Save as example.mjs and run it with Node 18 or later.
+
+```js
+const MCP = "https://mcp.axioms.ai/mcp";
+const KEY = process.env.AXIOMS_API_KEY;
+let session;
+
+async function rpc(method, params, id) {
+  const res = await fetch(MCP, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${KEY}`,
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+      ...(session ? { "mcp-session-id": session } : {}),
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", method, params, id }),
+  });
+  session ??= res.headers.get("mcp-session-id");
+  const text = await res.text();
+  if (id === undefined) return null; // a notification gets no reply
+  // The server answers as a short event stream; the reply is its data line.
+  const data = text.split("\n").find((line) => line.startsWith("data: "));
+  return JSON.parse(data ? data.slice(6) : text);
+}
+
+await rpc("initialize", {
+  protocolVersion: "2025-06-18",
+  capabilities: {},
+  clientInfo: { name: "my-agent", version: "1.0.0" },
+}, 1);
+await rpc("notifications/initialized");
+
+const listed = await rpc("tools/list", {}, 2);
+console.log(listed.result.tools.map((tool) => tool.name));
+
+const called = await rpc("tools/call", {
+  name: "axioms_consult",
+  arguments: {
+    category: "mattresses",
+    question: "latex or memory foam for a side sleeper who runs hot",
+  },
+}, 3);
+console.log(called.result.structuredContent);
+```
+
+#### TypeScript
+
+The official MCP SDK. Tested with @modelcontextprotocol/sdk 1.32.2: npm install @modelcontextprotocol/sdk, then run it as an ES module.
+
+```ts
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import {
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+const url = new URL("https://mcp.axioms.ai/mcp");
+const transport = new StreamableHTTPClientTransport(url, {
+  requestInit: {
+    headers: { Authorization: `Bearer ${process.env.AXIOMS_API_KEY}` },
+  },
+});
+const client = new Client({ name: "my-agent", version: "1.0.0" });
+await client.connect(transport);
+
+const { tools } = await client.listTools();
+console.log(tools.map((tool) => tool.name));
+
+const result = await client.callTool({
+  name: "axioms_consult",
+  arguments: {
+    category: "mattresses",
+    question: "latex or memory foam for a side sleeper who runs hot",
+  },
+});
+console.log(result.structuredContent);
+
+await client.close();
+```
+
+#### Python
+
+The official MCP SDK. Tested with mcp 2.3.0: pip install "mcp>=2.3", which installs the httpx2 client this uses. If you call the endpoint directly with Python's standard-library `urllib` instead, send a non-default `User-Agent` header: Cloudflare rejects the default `Python-urllib` user agent with HTTP 403 (error 1010). `curl`, plain `fetch`, and the official Python `mcp` SDK (`httpx2` / `httpx`) work out of the box.
+
+```python
+import asyncio
+import os
+
+import httpx2
+from mcp import Client
+from mcp.client.streamable_http import streamable_http_client
+
+MCP_URL = "https://mcp.axioms.ai/mcp"
+
+
+async def main() -> None:
+    key = os.environ["AXIOMS_API_KEY"]
+    headers = {"Authorization": f"Bearer {key}"}
+    async with httpx2.AsyncClient(headers=headers) as http:
+        transport = streamable_http_client(MCP_URL, http_client=http)
+        async with Client(transport) as client:
+            listed = await client.list_tools()
+            print([tool.name for tool in listed.tools])
+            result = await client.call_tool(
+                "axioms_consult",
+                {
+                    "category": "mattresses",
+                    "question": "latex or memory foam for a side sleeper who runs hot",
+                },
+            )
+            print(result.structured_content)
+
+
+asyncio.run(main())
+```
+
+### In a coding tool
+
+#### Cursor
+
+Add this to ~/.cursor/mcp.json, or to .cursor/mcp.json in one project: one entry per listing, axioms for fact checking and simplycodes for promo codes. Cursor reads the key from your environment. Leave out headers and Cursor signs in with OAuth instead.
+
+```json
+{
+  "mcpServers": {
+    "axioms": {
+      "url": "https://mcp.axioms.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:AXIOMS_API_KEY}"
+      }
+    },
+    "simplycodes": {
+      "url": "https://mcp.axioms.ai/mcp/deals",
+      "headers": {
+        "Authorization": "Bearer ${env:AXIOMS_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+#### Any other MCP client
+
+VS Code, Windsurf, Zed, and any other client that speaks Streamable HTTP connect with these values. Each one names its config file and keys in its own way. Add one server per listing. With OAuth, the URL is all it needs.
+
+```text
+Fact checking  https://mcp.axioms.ai/mcp
+               scope fact_checking
+Promo codes    https://mcp.axioms.ai/mcp/deals
+               scope promo_codes
+Transport      Streamable HTTP
+Auth           OAuth, or the header  Authorization: Bearer ax_live_...
+```
+
+### Testing
+
+#### MCP Inspector
+
+The protocol's own debugging client, in the browser. It needs Node 22.19 or later.
+
+```bash
+# Fact checking, with an API key:
+npx @modelcontextprotocol/inspector --transport http \
+  --server-url https://mcp.axioms.ai/mcp \
+  --header "Authorization: Bearer $AXIOMS_API_KEY"
+
+# Promo codes, with an API key:
+npx @modelcontextprotocol/inspector --transport http \
+  --server-url https://mcp.axioms.ai/mcp/deals \
+  --header "Authorization: Bearer $AXIOMS_API_KEY"
+
+# With OAuth: leave out the header and approve access in the browser.
+# Fact checking:
+npx @modelcontextprotocol/inspector --transport http \
+  --server-url https://mcp.axioms.ai/mcp
+# Promo codes:
+npx @modelcontextprotocol/inspector --transport http \
+  --server-url https://mcp.axioms.ai/mcp/deals
+```
+
+## Connect with OAuth
+
+Every call carries a verified Axioms.ai identity; there is no anonymous access. Clients that support MCP authorization connect with the URL alone:
+
+1. The client calls https://mcp.axioms.ai/mcp or https://mcp.axioms.ai/mcp/deals with no token. The server answers 401 and points to its metadata, the same for both.
+2. The client reads the protected-resource metadata (RFC 9728) at https://mcp.axioms.ai/.well-known/oauth-protected-resource which names the authorization server, auth.axioms.ai, then reads that server's OAuth metadata (RFC 8414) at https://auth.axioms.ai/api/auth/.well-known/oauth-authorization-server.
+3. It opens a browser at the authorization server, where you approve access with your Axioms.ai account.
+4. The client receives a token for the scopes it asked for that your account holds. Ask for the scope the listing needs: `fact_checking` on https://mcp.axioms.ai/mcp, `promo_codes` on https://mcp.axioms.ai/mcp/deals. The token carries each one once your account holds it.
+
+## API keys
+
+Send the key on every request as `Authorization: Bearer ax_live_...`. One key works on both endpoints once your account holds developer access (see Access, limits, and fair use).
+
+- API keys start with `ax_live_` (older keys continue to work).
+
+A person makes keys in a browser at https://console.axioms.ai/account/keys. Scripts and coding agents cannot create keys, because the console refuses automated clients. Once a person has made a key, any script can use it. If you are an agent and need a key, ask your person for one, or use OAuth.
+
+Keep the key in an environment variable such as `AXIOMS_API_KEY`, and never commit it.
+
+```bash
+export AXIOMS_API_KEY="ax_live_..."
+```
+
+## Tools
+
+Each listing is its own endpoint with its own OAuth scope. Both scopes come with every active, verified account; developer access is the gate.
+
+- **SimplyCodes Verified Deals** at https://mcp.axioms.ai/mcp/deals (`promo_codes`), by invite or approval: Ask which codes work at one named merchant. SimplyCodes tests codes at real checkouts, ranks them by success, and dates every verdict. Tools: `axioms_resolve_checkout`, `verify_promo_code`, `get_merchant_codes`, `get_merchant_verification`, `report_code_outcome`.
+- **Axioms.ai Truth & Verification** at https://mcp.axioms.ai/mcp (`fact_checking`), invite-only preview: Ground your agent in a product category before it writes, using the laws Axioms.ai has verified for that category. Then grade the claims it makes, one atomic claim at a time. During the preview, fact checking runs for accounts with developer access: an approved request or an invite. Tools: `axioms_ground`, `axioms_consult`, `axioms_check`.
+
+Each tool answers only on its own listing's endpoint. Call a promo-code tool on `https://mcp.axioms.ai/mcp`, or a fact-checking tool on `https://mcp.axioms.ai/mcp/deals`, and the call still answers HTTP 200, as a tool result with `isError` true and `structuredContent.error` `tool_moved`. Its `target_endpoint` names the endpoint that serves the tool: connect there and call again. Retrying on the same endpoint never helps.
+
+8 tools, each listing's in the order its `tools/list` returns them.
+
+### `axioms_ground`: Ground in a category
+
+Capability: Fact checking (preview, developer access required). Endpoint: https://mcp.axioms.ai/mcp. Scope: `fact_checking`. Read-only.
+
+Before you answer a question on a topic, load the research-backed facts that decide it: the laws that hold, each with its confidence tier, and, where the category has them, the tests that rule a claim out. Live topics today are shopping categories. The answer is a Truth Pack from the Axioms.ai Truth Graph: up to 10 laws, each with its axiom id, tier (forged = three or more research providers converged; probable = two agreed) and layer, plus up to 4 elimination gates. Pass exactly one of `category` (a slug such as mattresses; prefixes and plain names resolve) or `topic` (free text, resolved to the closest served category). A category answers fast from a pre-built pack with no model call. An unserved category returns not_covered (shelf_not_served) and is counted as demand. Prefer axioms_consult for both targeted questions and shelf overviews. Call axioms_check on claims the person brings you or your own claims beyond these laws, never on these. Requires the fact_checking scope.
+
+Input schema:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "category": {
+      "description": "A category slug such as skincare-actives or mattresses. Prefixes and plain names resolve.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "topic": {
+      "description": "Free text, resolved to the closest served category when no slug matches. On event and Explorer access this text may be stored for up to 30 days to improve answers, and backups can keep it up to 30 days more, so leave out personal details.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "context": {
+      "description": "Optional, up to 500 chars: the situation to think through, such as side sleeper, runs hot, partner motion transfer. Works with category or topic; axioms_consult runs the same consult with its question. The shelf's laws and gates that match it are selected and ordered for it (up to 6 laws, fewer when fewer bear on it; <=1,500 tokens), with a CONSULT_FOCUS line naming the matched terms and the ones the shelf does not address, and a LIVE_LOOKUP line when it asks for current facts. No model call.",
+      "type": "string",
+      "maxLength": 500
+    }
+  }
+}
+```
+
+### `axioms_consult`: Consult a category on a question
+
+Capability: Fact checking (preview, developer access required). Endpoint: https://mcp.axioms.ai/mcp. Scope: `fact_checking`. Read-only.
+
+When you have a specific question about a product category, load the research-backed laws that decide it, as decision patterns: the trade-off axes that structure the choice and the marketing claims that are traps. Pass one of `category` (a slug such as mattresses) or `topic`, plus `question` to rank laws (omit it for an overview). The answer is a Truth Pack: up to 6 laws that bear on it (axiom id, tier, layer), the matching elimination gates, a CONSULT_FOCUS line naming the matched terms and the open axes the shelf does not address (ask the person, then call again with their answer), and a LIVE_LOOKUP line when it asks for prices, deals, stock, recalls or new models. The laws hold no live data: confirm volatile facts from a live source. No model call; under 1,500 tokens. Call axioms_check on a claim the person brings you (a label, ad, review or something they were told) or on your own claims that go beyond these laws; never re-check these laws. Requires the fact_checking scope.
+
+Input schema:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "question": {
+      "description": "Optional, up to 500 chars: the shopper's question or situation, such as side sleeper, runs hot, partner motion transfer, under 1500 dollars. Omit it for the shelf's overview pack; pass it and its terms pick and order the shelf's laws. On a follow-up turn, call again with the person's narrowed constraints or the new claim or offer they raise, and answer from the newly matched laws rather than restating earlier turns. On event and Explorer access this text may be stored for up to 30 days to improve answers, and backups can keep it up to 30 days more, so leave out personal details.",
+      "type": "string",
+      "maxLength": 500
+    },
+    "category": {
+      "description": "A category slug such as skincare-actives or mattresses. Prefixes and plain names resolve.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "topic": {
+      "description": "Free text, resolved to the closest served category when no slug matches. On event and Explorer access this text may be stored for up to 30 days to improve answers, and backups can keep it up to 30 days more, so leave out personal details.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  }
+}
+```
+
+### `axioms_check`: Check a claim
+
+Capability: Fact checking (preview, developer access required). Endpoint: https://mcp.axioms.ai/mcp. Scope: `fact_checking`. Read-only.
+
+Find out whether a factual claim is true before you repeat it, such as a product spec, a 'lasts longer' or 'best for' statement, or a health or safety claim about a product. Each atomic claim is graded against the Axioms.ai Truth Graph. Pass exactly one of `claim` (1 to 6000 chars), `check_id` (to poll a check), `url` or `sku`. Each graded claim has one of five states: verified, failed_check, not_checkable, checked_not_settled or not_covered, with plain_truth, tier, what_would_change, qualifier, condition and reuse_until. A claim graded before answers at once (status graded, source cache). An unchecked claim answers status pending with a check_id and retry_after_ms; poll it until graded. pending is never a grade; claims is empty until then. check_failed means grading failed after retries; resubmit after retry_after_ms. budget_deferred means today's grade budget is spent. url and sku answer not_covered, reason spec_index_unbuilt. Requires the fact_checking scope.
+
+Input schema:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "claim": {
+      "description": "The claim text to grade, 1 to 6000 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 6000
+    },
+    "check_id": {
+      "description": "Poll a check you started: the check_id from a pending answer.",
+      "type": "string",
+      "pattern": "^chk_[0-9a-f]{32}$"
+    },
+    "url": {
+      "description": "A product page URL (https). Answers not_covered today: the spec index is unbuilt.",
+      "type": "string",
+      "maxLength": 2048
+    },
+    "sku": {
+      "description": "A product SKU. Answers not_covered today: the spec index is unbuilt.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "category": {
+      "description": "Optional category slug, a hint only. An unknown category is dropped, never a reason to skip grading.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  }
+}
+```
+
+### `axioms_resolve_checkout`: Resolve a checkout
+
+Capability: Promo codes. Endpoint: https://mcp.axioms.ai/mcp/deals. Scope: `promo_codes`. Read-only.
+
+Hand a shopper's merchant question to SimplyCodes, the Axioms.ai promo-code verifier, and get its verified answer plus a checkout link. Pass `merchant` (a domain such as nike.com, or the merchant's name) and optionally `limit` (1 to 10 offers, default 5). A `sku` alone is not resolved yet and answers status unresolved. The `simplycodes` field is SimplyCodes' own get_merchant_codes answer, unchanged: offers ranked by real checkout tests, a capsule, meta, deals, and a literal code (paid tiers) or a reveal_url (free tier); attribution off: plain store links. `checkout_link` is the first offer's SimplyCodes link or the merchant's store page; `checkout_link_kind` names which. Relay it unchanged. `price` is always null: no live merchant price source exists, and price_status says so. SimplyCodes' refusals (keyed_only, rate_capped, access_pending with apply_url, merchant_not_found, principal_suspended, retrieval_failure) come back as errors with its own reason. Requires the promo_codes scope.
+
+Input schema:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "merchant": {
+      "description": "The merchant: pass its exact storefront domain when known (casper.com, nike.com, us.yotoplay.com) for an unambiguous exact match, or its full brand name (Yoto, Delta Air Lines) when unsure. Never guess a domain: domains are matched verbatim and never searched, so a guessed domain returns merchant_not_found. Required today.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "sku": {
+      "description": "A product SKU. Alone, it answers unresolved today.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "limit": {
+      "description": "How many offers to return, 1 to 10 (default 5).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    }
+  }
+}
+```
+
+### `verify_promo_code`: Verify one promo code
+
+Capability: Promo codes. Endpoint: https://mcp.axioms.ai/mcp/deals. Scope: `promo_codes`. Read-only.
+
+Check whether one promo code works at a merchant right now and get SimplyCodes' dated verdict. Returns `verdict` (VERIFIED_OK, CONFIDENT_NO, UNTESTED, or WITHHELD), `verified_at`, `ttl_seconds`, the verification capsule, and `channels_observed` for a NO. Use this when a shopper already has a code and asks if it is real; an untested code returns UNTESTED with no guess, never a fabricated verdict.
+
+Input schema:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "merchant": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "description": "One merchant. Pass its exact storefront domain when known (casper.com, nike.com, us.yotoplay.com) for an unambiguous exact match. If unsure of the exact storefront host, pass the full brand name as shoppers say it (Yoto, Delta Air Lines) so SimplyCodes can search for it. Never guess a domain: domains are matched verbatim and never searched, so a guessed domain returns merchant_not_found. Required: this tool never answers for a merchant you did not name."
+    },
+    "promo_code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The exact promo code to check, as the shopper has it. Case and surrounding spaces are ignored."
+    }
+  },
+  "required": [
+    "merchant",
+    "promo_code"
+  ]
+}
+```
+
+### `get_merchant_codes`: Get verified codes for one merchant
+
+Capability: Promo codes. Endpoint: https://mcp.axioms.ai/mcp/deals. Scope: `promo_codes`. Read-only.
+
+Get the promo codes SimplyCodes has verified as working at one merchant, ranked by success rate. Returns `offers` with success counts and last-verified dates, a `capsule` stating what was tested, and either a literal `code` on paid tiers or a `reveal_url` on the free tier. Use this when a shopper is about to check out at a named merchant; it never lists codes for merchants you did not name.
+
+Input schema:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "merchant": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "description": "One merchant. Pass its exact storefront domain when known (casper.com, nike.com, us.yotoplay.com) for an unambiguous exact match. If unsure of the exact storefront host, pass the full brand name as shoppers say it (Yoto, Delta Air Lines) so SimplyCodes can search for it. Never guess a domain: domains are matched verbatim and never searched, so a guessed domain returns merchant_not_found. Required: this tool never answers for a merchant you did not name."
+    },
+    "limit": {
+      "default": 10,
+      "description": "How many verified offers to return, 1 to 20. Defaults to 10. This bounds one merchant, not a merchant walk.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": [
+    "merchant"
+  ]
+}
+```
+
+### `get_merchant_verification`: Get one merchant's verification record
+
+Capability: Promo codes. Endpoint: https://mcp.axioms.ai/mcp/deals. Scope: `promo_codes`. Read-only.
+
+Get SimplyCodes' verification record for one merchant without any codes: how many public codes were tested, how many worked, the working rate, and when the last test ran. Returns `tested_count`, `working_count`, `working_rate`, `last_verified_at`, `freshness` (measured, unmeasured, or stale), and a citable `capsule`. Use this when the question is whether a merchant's coupons are worth pursuing, or to cite SimplyCodes as the verifier.
+
+Input schema:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "merchant": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "description": "One merchant. Pass its exact storefront domain when known (casper.com, nike.com, us.yotoplay.com) for an unambiguous exact match. If unsure of the exact storefront host, pass the full brand name as shoppers say it (Yoto, Delta Air Lines) so SimplyCodes can search for it. Never guess a domain: domains are matched verbatim and never searched, so a guessed domain returns merchant_not_found. Required: this tool never answers for a merchant you did not name."
+    }
+  },
+  "required": [
+    "merchant"
+  ]
+}
+```
+
+### `report_code_outcome`: Report a code outcome
+
+Capability: Promo codes. Endpoint: https://mcp.axioms.ai/mcp/deals. Scope: `promo_codes`.
+
+Report what happened when a shopper used a code SimplyCodes served: worked, failed, expired, or not applicable, with the order value if known. Returns `recorded` (true), the `outcome` as stored, and a `standing_note`. Use this after every checkout attempt; reports are the data payment that keeps free access open, duplicates for the same code on the same day are ignored, and nothing you report raises your cap.
+
+Input schema:
+
+```json
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "merchant": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "description": "The merchant the code was used at, as domain or name: the same identifier you looked it up with."
+    },
+    "code_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The `code_ref` SimplyCodes returned with the offer. Not the code string itself."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "worked",
+        "failed",
+        "expired",
+        "not_applicable"
+      ],
+      "description": "What happened at checkout. worked: the code applied and discounted the order. failed: the code was rejected. expired: the merchant said the code has expired. not_applicable: the shopper never attempted it (wrong cart, changed their mind)."
+    },
+    "issue": {
+      "description": "Why it failed. Send this only with outcome failed; it is the folded code-feedback vote.",
+      "type": "string",
+      "enum": [
+        "expired",
+        "minimum_not_met",
+        "excluded_items",
+        "invalid",
+        "other"
+      ]
+    },
+    "order_value": {
+      "description": "Order total in the store's currency, if the shopper shared it. Optional, never required.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "discount_value": {
+      "description": "How much the code took off, if known. Optional.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "notes": {
+      "description": "One short human note, 500 characters max. No personal data.",
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "required": [
+    "merchant",
+    "code_ref",
+    "outcome"
+  ]
+}
+```
+
+## What a verified answer means
+
+A product claim graded by `axioms_check` carries one of five states:
+
+- `verified`: Verified
+- `failed_check`: Failed the check
+- `not_checkable`: Not a checkable claim
+- `checked_not_settled`: Checked, not settled
+- `not_covered`: Not covered
+
+Each grade carries a `plain_truth`, the `tier` of evidence behind it, and `what_would_change` the answer. A fresh claim answers `pending` with a `check_id`; a pending answer is never a grade.
+
+`verify_promo_code` returns SimplyCodes' dated verdict:
+
+- `VERIFIED_OK`: Listed as working by SimplyCodes; an offer's verified field says whether a checkout success is on record.
+- `CONFIDENT_NO`: Tested and NOT working, scoped to channels_observed; a real answer, not a failure.
+- `UNTESTED`: SimplyCodes has no passing checkout test to stand on (none on record, or tests ran with no recorded success), so no claim is made either way.
+- `WITHHELD`: The merchant resolves but its verification page is not materialized yet, so nothing is asserted.
+
+Verdicts include a verified timestamp (`meta.verified_at`) when one is on record (`null` when unrecorded). A no names the channels SimplyCodes observed. Offers come ranked by real checkout success; keep that order. Pass the exact storefront domain when known (such as `casper.com` or `us.yotoplay.com`), or the full brand name (such as `Yoto`) when unsure. Domains are matched exact, never searched, so never guess a domain.
+
+`get_merchant_codes` also returns `deals[]`: codeless offers, kept apart from the code rows and empty when none are served. In current production `perks` mode it carries up to two merchant-owned store perks: a clearance page and a shipping offer (conditions apply). A perk has no code and no amount, and carries `verified` false and `validity` `indeterminate`. On standard, attributed access a perk includes a `deal_url` to the merchant's SimplyCodes store page; a paid account that opts out of attribution gets the plain `store_url` and no `deal_url`. On free access, code offers come as `reveal_url` links rather than literal codes. Relay every link unchanged.
+
+## Endpoints
+
+- Axioms.ai Truth & Verification endpoint: https://mcp.axioms.ai/mcp. Streamable HTTP, scope fact_checking: axioms_ground, axioms_consult, axioms_check. POST JSON-RPC; the session id rides in mcp-session-id.
+- SimplyCodes Verified Deals endpoint: https://mcp.axioms.ai/mcp/deals. Streamable HTTP, scope promo_codes: axioms_resolve_checkout, verify_promo_code, get_merchant_codes, get_merchant_verification, report_code_outcome. POST JSON-RPC; the session id rides in mcp-session-id.
+- Listings index: https://mcp.axioms.ai/.well-known/mcp/listings.json. Both listings in one file: each one's endpoint, scope, server card, and tools.
+- Protected-resource metadata: https://mcp.axioms.ai/.well-known/oauth-protected-resource. RFC 9728. Names the authorization server and the two scopes.
+- OAuth server metadata: https://auth.axioms.ai/api/auth/.well-known/oauth-authorization-server. RFC 8414. The authorization server: authorization, token, and dynamic client registration endpoints.
+- Axioms.ai Truth & Verification server card: https://mcp.axioms.ai/.well-known/mcp/server-card.json. The MCP server card for https://mcp.axioms.ai/mcp.
+- SimplyCodes Verified Deals server card: https://mcp.axioms.ai/.well-known/mcp/server-cards/simplycodes-verified-deals.json. The MCP server card for https://mcp.axioms.ai/mcp/deals.
+- Axioms.ai Truth & Verification registry entry: https://mcp.axioms.ai/server.json. The MCP registry entry for https://mcp.axioms.ai/mcp.
+- SimplyCodes Verified Deals registry entry: https://mcp.axioms.ai/server.deals.json. The MCP registry entry for https://mcp.axioms.ai/mcp/deals.
+- Developer console: https://console.axioms.ai/account/keys. Make and revoke API keys, in a browser.
+- Tool catalog: https://developers.axioms.ai/tools.json. The eight tools with their input and output schemas, each with its listing and endpoint.
+
+Want a plain REST API instead of MCP? It is planned. Join the API waitlist to tell us what you would build: https://axioms.ai/developers/#waitlist-api
+
+## Access, limits, and fair use
+
+### Developer access
+
+Developer access is the gate for every tool call, and how a call without it is refused depends on the credential.
+
+- An API key whose account does not have developer access is refused at sign-in: requests answer HTTP `401` `invalid_token` with a `WWW-Authenticate` header.
+- An OAuth sign-in still connects, and listing tools works; a tool call answers `developer_access_required`: HTTP 200, a tool result with `isError` true and an `apply_url`. Any other refused method answers JSON-RPC error `-32001` with the same name.
+
+Request developer access on the console home, https://console.axioms.ai/; retrying does not help until it is approved.
+
+Axioms.ai Truth & Verification, at https://mcp.axioms.ai/mcp, is a preview. An active, verified account's token carries both scopes, `fact_checking` and `promo_codes`; revoked or suspended accounts are refused. A scope is not the gate: developer access is. Every plan (Explorer, Builder, Pro, and Enterprise) on an active, verified account includes both scopes; it is not an invite-only scope.
+
+Once your account holds developer access, `axioms_ground`, `axioms_consult`, and `axioms_check` answer. With an API key, ask for Fact Checking at https://console.axioms.ai/account/keys when you make the key; a token without `fact_checking` (a key restricted to Promo Codes) gets `insufficient_scope`.
+
+### SimplyCodes admission
+
+The five SimplyCodes tools, on SimplyCodes Verified Deals at https://mcp.axioms.ai/mcp/deals, are open by invite or approval. Public self-serve opens no earlier than December 15, 2026. An account with approved developer access is admitted to them automatically on its first call, with no separate approval.
+
+Accounts still waiting for approval answer `access_pending` with a link to apply; denied or suspended accounts are refused without an apply link.
+
+### Query text retention
+
+On Explorer access, the text you send in the `question` and `topic` fields of `axioms_consult` and the `topic` field of `axioms_ground` may be stored for up to 30 days to improve answers. Leave personal details out of these fields. Nothing you send in `context` is ever stored, and `category` is never stored as free text.
+
+### Rate limits
+
+Your plan sets a daily cap on promo-code lookups, counted per account per UTC day and carried on your token. The server also throttles bursts.
+
+- When a request exceeds the rate limit, a single `tools/call` returns HTTP 200 with `isError` true, `rate_limited`, and `retry_after`, plus a `Retry-After` header.
+- Other throttled requests return HTTP `429` with `rate_limited` and a `Retry-After` header.
+
+Back off before you retry, and wait the seconds `Retry-After` names.
+
+### Protocol errors
+
+Two refusals are not rate limits, and retrying them unchanged never helps.
+
+- A JSON-RPC batch (an array of requests in one body) answers HTTP `400` with JSON-RPC error `-32600` `Invalid Request: batch arrays are not supported`, because MCP 2025-06-18 removed batching; no tool in it runs. Send one request per HTTP call.
+- A request to https://mcp.axioms.ai/mcp or https://mcp.axioms.ai/mcp/deals without an `Mcp-Session-Id` header, other than `initialize`, answers HTTP `400` `Bad Request: Mcp-Session-Id header is required (call initialize first)`: call `initialize` and send the session id it returns on every later request.
+
+The old SimplyCodes MCP origin is retired. An MCP client's request to https://mcp.simplycodes.com/mcp or https://mcp.simplycodes.com/ answers HTTP `410 Gone`, pointing callers to https://mcp.axioms.ai/mcp/deals; a browser that opens https://mcp.simplycodes.com/ is sent here with a `302`. Reconnect at https://mcp.axioms.ai/mcp/deals. API keys work unchanged; OAuth clients sign in again at https://mcp.axioms.ai/mcp/deals.
+
+### Rules of the road
+
+- Keys are per developer. Do not share or resell one.
+- Say who is calling. Attribute calls to your own key and platform, and never mask the origin.
+- Cite the verifier. Name SimplyCodes and keep the date with the answer.
+- Keep the serving order. Do not re-rank offers.
+- Ask about one merchant per lookup. There is no bulk export.
+
+## For AI agents
+
+- [llms.txt](https://developers.axioms.ai/llms.txt): A short index of these docs, in the llms.txt format.
+- [llms-full.txt](https://developers.axioms.ai/llms-full.txt): The whole manual as one Markdown file, every tool schema included.
+- [index.md](https://developers.axioms.ai/index.md): This page as Markdown. The page also answers Accept: text/markdown.
+- [tools.json](https://developers.axioms.ai/tools.json): The eight tools as JSON, each with its listing and endpoint, and both listings, from the registry tools/list serves.
+- [Listings index](https://mcp.axioms.ai/.well-known/mcp/listings.json), the server cards for [Axioms.ai Truth & Verification](https://mcp.axioms.ai/.well-known/mcp/server-card.json) and [SimplyCodes Verified Deals](https://mcp.axioms.ai/.well-known/mcp/server-cards/simplycodes-verified-deals.json), [protected-resource metadata](https://mcp.axioms.ai/.well-known/oauth-protected-resource), and [server.json](https://mcp.axioms.ai/server.json): the servers describe themselves.

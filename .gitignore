@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+.next/
+.DS_Store
+.claude/settings.local.json
+
+# secrets (never commit)
+config.env
+!config.env.example
+.secrets/
+*.key
+# runtime state
+.budget/
+.ruff_cache/
+.pytest_cache/

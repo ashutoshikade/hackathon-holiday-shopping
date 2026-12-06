@@ -1,0 +1,43 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_verification",
+  "args": {
+    "merchant": "nike.com"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Nike",
+      "slug": "nike.com",
+      "domain": "https://www.nike.com/",
+      "id": 5111
+    },
+    "tier": "explorer",
+    "verdict": "CONFIDENT_NO",
+    "tested_count": 3055,
+    "working_count": 0,
+    "working_rate": 0.8896,
+    "last_verified_at": "2026-12-03T00:19:29.533Z",
+    "sensing_coverage_pct": 1.8148,
+    "freshness": "unmeasured",
+    "capsule": "SimplyCodes tested Nike's public codes across 3055 recorded checkout tests, found 0 working codes, and records a 89.0% working rate over the codes it tested as of 2026-12-03. Its sensing coverage of that catalogue is 1.8%. That rate is a rate over codes SimplyCodes tested at checkout, not the merchant's redemption rate.",
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-12-03T00:19:29.533Z",
+      "ttl_seconds": "unmeasured",
+      "expected_decay_rate": "unmeasured",
+      "freshness": "unmeasured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T21:16:12.956Z"
+    }
+  },
+  "text": "SimplyCodes' verification record for Nike: 3055 checkout tests, 0 working now, last tested 2026-12-03.\nSimplyCodes tested Nike's public codes across 3055 recorded checkout tests, found 0 working codes, and records a 89.0% working rate over the codes it tested as of 2026-12-03. Its sensing coverage of that catalogue is 1.8%. That rate is a rate over codes SimplyCodes tested at checkout, not the merchant's redemption rate.\nChannels observed: scssl_catalog.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": null,
+  "recorded_at": "2026-12-06T21:16:13Z"
+}

@@ -1,0 +1,2893 @@
+{
+  "server": {
+    "name": "Axioms.ai MCP",
+    "url": "https://mcp.axioms.ai/mcp",
+    "transport": "streamable-http"
+  },
+  "auth": {
+    "oauth_metadata": "https://mcp.axioms.ai/.well-known/oauth-protected-resource",
+    "api_key": {
+      "header": "Authorization: Bearer ax_live_...",
+      "console": "https://console.axioms.ai/account/keys"
+    },
+    "oauth_authorization_server": "https://auth.axioms.ai/api/auth/.well-known/oauth-authorization-server"
+  },
+  "capabilities": [
+    {
+      "name": "Promo codes",
+      "scope": "promo_codes",
+      "status": "available",
+      "access": "Every developer with access gets the promo_codes scope.",
+      "tools": [
+        "axioms_resolve_checkout",
+        "verify_promo_code",
+        "get_merchant_codes",
+        "get_merchant_verification",
+        "report_code_outcome"
+      ],
+      "listing": "simplycodes-verified-deals",
+      "endpoint": "https://mcp.axioms.ai/mcp/deals"
+    },
+    {
+      "name": "Fact checking",
+      "scope": "fact_checking",
+      "status": "preview",
+      "access": "During the preview, fact checking runs for accounts with developer access: an approved request or an invite.",
+      "tools": [
+        "axioms_ground",
+        "axioms_consult",
+        "axioms_check"
+      ],
+      "listing": "truth-verification",
+      "endpoint": "https://mcp.axioms.ai/mcp"
+    }
+  ],
+  "tools": [
+    {
+      "name": "axioms_ground",
+      "title": "Ground in a category",
+      "description": "Before you answer a question on a topic, load the research-backed facts that decide it: the laws that hold, each with its confidence tier, and, where the category has them, the tests that rule a claim out. Live topics today are shopping categories. The answer is a Truth Pack from the Axioms.ai Truth Graph: up to 10 laws, each with its axiom id, tier (forged = three or more research providers converged; probable = two agreed) and layer, plus up to 4 elimination gates. Pass exactly one of `category` (a slug such as mattresses; prefixes and plain names resolve) or `topic` (free text, resolved to the closest served category). A category answers fast from a pre-built pack with no model call. An unserved category returns not_covered (shelf_not_served) and is counted as demand. Prefer axioms_consult for both targeted questions and shelf overviews. Call axioms_check on claims the person brings you or your own claims beyond these laws, never on these. Requires the fact_checking scope.",
+      "capability": "Fact checking",
+      "scope": "fact_checking",
+      "annotations": {
+        "title": "Ground in a category",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "category": {
+            "description": "A category slug such as skincare-actives or mattresses. Prefixes and plain names resolve.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "topic": {
+            "description": "Free text, resolved to the closest served category when no slug matches. On event and Explorer access this text may be stored for up to 30 days to improve answers, and backups can keep it up to 30 days more, so leave out personal details.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "context": {
+            "description": "Optional, up to 500 chars: the situation to think through, such as side sleeper, runs hot, partner motion transfer. Works with category or topic; axioms_consult runs the same consult with its question. The shelf's laws and gates that match it are selected and ordered for it (up to 6 laws, fewer when fewer bear on it; <=1,500 tokens), with a CONSULT_FOCUS line naming the matched terms and the ones the shelf does not address, and a LIVE_LOOKUP line when it asks for current facts. No model call.",
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "axioms/1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_covered",
+              "refused"
+            ]
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "pack_id": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "generated_at": {
+                "type": "string"
+              },
+              "corpus_epoch": {
+                "type": "string"
+              },
+              "laws": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string",
+                      "enum": [
+                        "forged",
+                        "probable"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "tier",
+                    "layer"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string",
+                      "enum": [
+                        "forged",
+                        "probable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "tier"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gates_note": {
+                "type": "string"
+              },
+              "use": {
+                "type": "string"
+              },
+              "token_estimate": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "pack_id",
+              "category",
+              "generated_at",
+              "corpus_epoch",
+              "laws",
+              "gates",
+              "use",
+              "token_estimate"
+            ],
+            "additionalProperties": false
+          },
+          "resolved": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "type": "string",
+                "enum": [
+                  "slug",
+                  "prefix",
+                  "alias",
+                  "retrieval"
+                ]
+              },
+              "input": {
+                "type": "string"
+              },
+              "via_context": {
+                "type": "boolean",
+                "const": true
+              },
+              "match": {
+                "type": "object",
+                "properties": {
+                  "votes": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "lex_grade": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 0
+                      },
+                      {
+                        "type": "number",
+                        "const": 1
+                      },
+                      {
+                        "type": "number",
+                        "const": 2
+                      },
+                      {
+                        "type": "number",
+                        "const": 3
+                      }
+                    ]
+                  },
+                  "repick": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "votes",
+                  "lex_grade",
+                  "repick"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "by",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "ring": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 1
+                  },
+                  {
+                    "type": "number",
+                    "const": 2
+                  },
+                  {
+                    "type": "number",
+                    "const": 3
+                  }
+                ]
+              },
+              "generation": {
+                "type": "string",
+                "enum": [
+                  "pre_v4",
+                  "v4",
+                  "v4_5"
+                ]
+              },
+              "verification_status": {
+                "type": "string",
+                "enum": [
+                  "forged_verified",
+                  "baseline_unverified"
+                ]
+              }
+            },
+            "required": [
+              "ring",
+              "generation",
+              "verification_status"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "medical",
+              "legal",
+              "financial",
+              "travel_local",
+              "programming",
+              "diy_repair",
+              "logistics_admin",
+              "owned_product_support",
+              "general"
+            ]
+          },
+          "request_shelf": {
+            "type": "object",
+            "properties": {
+              "recorded": {
+                "type": "boolean"
+              },
+              "kind": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "recorded",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "consultation_focus": {
+            "type": "object",
+            "properties": {
+              "context_terms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "matched_terms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unaddressed_terms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "laws": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gates": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "live_lookup": {
+                "type": "boolean",
+                "const": true
+              },
+              "live_kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "selected_by": {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "pack"
+                ]
+              },
+              "retrieval": {
+                "type": "string",
+                "enum": [
+                  "hybrid",
+                  "bm25",
+                  "pack"
+                ]
+              }
+            },
+            "required": [
+              "context_terms",
+              "matched_terms",
+              "unaddressed_terms",
+              "laws",
+              "gates"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "string",
+            "const": "rate_capped"
+          },
+          "limit": {
+            "type": "string",
+            "const": "unique_laws_daily"
+          },
+          "daily_cap": {
+            "type": "number"
+          },
+          "resets_at": {
+            "type": "string"
+          },
+          "console_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "securitySchemes": [
+        {
+          "type": "oauth2",
+          "scopes": [
+            "fact_checking"
+          ]
+        }
+      ],
+      "listing": "truth-verification",
+      "endpoint": "https://mcp.axioms.ai/mcp"
+    },
+    {
+      "name": "axioms_consult",
+      "title": "Consult a category on a question",
+      "description": "When you have a specific question about a product category, load the research-backed laws that decide it, as decision patterns: the trade-off axes that structure the choice and the marketing claims that are traps. Pass one of `category` (a slug such as mattresses) or `topic`, plus `question` to rank laws (omit it for an overview). The answer is a Truth Pack: up to 6 laws that bear on it (axiom id, tier, layer), the matching elimination gates, a CONSULT_FOCUS line naming the matched terms and the open axes the shelf does not address (ask the person, then call again with their answer), and a LIVE_LOOKUP line when it asks for prices, deals, stock, recalls or new models. The laws hold no live data: confirm volatile facts from a live source. No model call; under 1,500 tokens. Call axioms_check on a claim the person brings you (a label, ad, review or something they were told) or on your own claims that go beyond these laws; never re-check these laws. Requires the fact_checking scope.",
+      "capability": "Fact checking",
+      "scope": "fact_checking",
+      "annotations": {
+        "title": "Consult a category on a question",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "question": {
+            "description": "Optional, up to 500 chars: the shopper's question or situation, such as side sleeper, runs hot, partner motion transfer, under 1500 dollars. Omit it for the shelf's overview pack; pass it and its terms pick and order the shelf's laws. On a follow-up turn, call again with the person's narrowed constraints or the new claim or offer they raise, and answer from the newly matched laws rather than restating earlier turns. On event and Explorer access this text may be stored for up to 30 days to improve answers, and backups can keep it up to 30 days more, so leave out personal details.",
+            "type": "string",
+            "maxLength": 500
+          },
+          "category": {
+            "description": "A category slug such as skincare-actives or mattresses. Prefixes and plain names resolve.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "topic": {
+            "description": "Free text, resolved to the closest served category when no slug matches. On event and Explorer access this text may be stored for up to 30 days to improve answers, and backups can keep it up to 30 days more, so leave out personal details.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "axioms/1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_covered",
+              "refused"
+            ]
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "pack_id": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "generated_at": {
+                "type": "string"
+              },
+              "corpus_epoch": {
+                "type": "string"
+              },
+              "laws": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string",
+                      "enum": [
+                        "forged",
+                        "probable"
+                      ]
+                    },
+                    "layer": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "tier",
+                    "layer"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string",
+                      "enum": [
+                        "forged",
+                        "probable"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text",
+                    "tier"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gates_note": {
+                "type": "string"
+              },
+              "use": {
+                "type": "string"
+              },
+              "token_estimate": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "pack_id",
+              "category",
+              "generated_at",
+              "corpus_epoch",
+              "laws",
+              "gates",
+              "use",
+              "token_estimate"
+            ],
+            "additionalProperties": false
+          },
+          "resolved": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "type": "string",
+                "enum": [
+                  "slug",
+                  "prefix",
+                  "alias",
+                  "retrieval"
+                ]
+              },
+              "input": {
+                "type": "string"
+              },
+              "via_context": {
+                "type": "boolean",
+                "const": true
+              },
+              "match": {
+                "type": "object",
+                "properties": {
+                  "votes": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "lex_grade": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "const": 0
+                      },
+                      {
+                        "type": "number",
+                        "const": 1
+                      },
+                      {
+                        "type": "number",
+                        "const": 2
+                      },
+                      {
+                        "type": "number",
+                        "const": 3
+                      }
+                    ]
+                  },
+                  "repick": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "votes",
+                  "lex_grade",
+                  "repick"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "by",
+              "input"
+            ],
+            "additionalProperties": false
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "ring": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 1
+                  },
+                  {
+                    "type": "number",
+                    "const": 2
+                  },
+                  {
+                    "type": "number",
+                    "const": 3
+                  }
+                ]
+              },
+              "generation": {
+                "type": "string",
+                "enum": [
+                  "pre_v4",
+                  "v4",
+                  "v4_5"
+                ]
+              },
+              "verification_status": {
+                "type": "string",
+                "enum": [
+                  "forged_verified",
+                  "baseline_unverified"
+                ]
+              }
+            },
+            "required": [
+              "ring",
+              "generation",
+              "verification_status"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string",
+            "enum": [
+              "medical",
+              "legal",
+              "financial",
+              "travel_local",
+              "programming",
+              "diy_repair",
+              "logistics_admin",
+              "owned_product_support",
+              "general"
+            ]
+          },
+          "request_shelf": {
+            "type": "object",
+            "properties": {
+              "recorded": {
+                "type": "boolean"
+              },
+              "kind": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "recorded",
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "consultation_focus": {
+            "type": "object",
+            "properties": {
+              "context_terms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "matched_terms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unaddressed_terms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "laws": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "gates": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "live_lookup": {
+                "type": "boolean",
+                "const": true
+              },
+              "live_kinds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "selected_by": {
+                "type": "string",
+                "enum": [
+                  "question",
+                  "pack"
+                ]
+              },
+              "retrieval": {
+                "type": "string",
+                "enum": [
+                  "hybrid",
+                  "bm25",
+                  "pack"
+                ]
+              }
+            },
+            "required": [
+              "context_terms",
+              "matched_terms",
+              "unaddressed_terms",
+              "laws",
+              "gates"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "type": "string",
+            "const": "rate_capped"
+          },
+          "limit": {
+            "type": "string",
+            "const": "unique_laws_daily"
+          },
+          "daily_cap": {
+            "type": "number"
+          },
+          "resets_at": {
+            "type": "string"
+          },
+          "console_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "securitySchemes": [
+        {
+          "type": "oauth2",
+          "scopes": [
+            "fact_checking"
+          ]
+        }
+      ],
+      "listing": "truth-verification",
+      "endpoint": "https://mcp.axioms.ai/mcp"
+    },
+    {
+      "name": "axioms_check",
+      "title": "Check a claim",
+      "description": "Find out whether a factual claim is true before you repeat it, such as a product spec, a 'lasts longer' or 'best for' statement, or a health or safety claim about a product. Each atomic claim is graded against the Axioms.ai Truth Graph. Pass exactly one of `claim` (1 to 6000 chars), `check_id` (to poll a check), `url` or `sku`. Each graded claim has one of five states: verified, failed_check, not_checkable, checked_not_settled or not_covered, with plain_truth, tier, what_would_change, qualifier, condition and reuse_until. A claim graded before answers at once (status graded, source cache). An unchecked claim answers status pending with a check_id and retry_after_ms; poll it until graded. pending is never a grade; claims is empty until then. check_failed means grading failed after retries; resubmit after retry_after_ms. budget_deferred means today's grade budget is spent. url and sku answer not_covered, reason spec_index_unbuilt. Requires the fact_checking scope.",
+      "capability": "Fact checking",
+      "scope": "fact_checking",
+      "annotations": {
+        "title": "Check a claim",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "claim": {
+            "description": "The claim text to grade, 1 to 6000 characters.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6000
+          },
+          "check_id": {
+            "description": "Poll a check you started: the check_id from a pending answer.",
+            "type": "string",
+            "pattern": "^chk_[0-9a-f]{32}$"
+          },
+          "url": {
+            "description": "A product page URL (https). Answers not_covered today: the spec index is unbuilt.",
+            "type": "string",
+            "maxLength": 2048
+          },
+          "sku": {
+            "description": "A product SKU. Answers not_covered today: the spec index is unbuilt.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "category": {
+            "description": "Optional category slug, a hint only. An unknown category is dropped, never a reason to skip grading.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "axioms/1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "graded",
+              "pending",
+              "not_covered",
+              "check_failed",
+              "budget_deferred",
+              "refused"
+            ],
+            "description": "A transport status of the call, never a claim state."
+          },
+          "check_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "cache",
+              "fresh"
+            ]
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "number"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "verified",
+                    "failed_check",
+                    "not_checkable",
+                    "checked_not_settled",
+                    "not_covered"
+                  ]
+                },
+                "plain_truth": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tier": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "what_would_change": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "qualifier": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "condition": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "recheck_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reuse_until": {
+                  "type": "string"
+                },
+                "graded_at": {
+                  "type": "string"
+                },
+                "claim_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "decided_by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "flags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "subtype": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "headline": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "as_of": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_span": {
+                  "anyOf": [
+                    {
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "receipts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "kind": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "source_type": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "source_class": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sheet_id": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "setid": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "tier": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "category": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "layer": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "brand": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "brand_slug": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "model": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "model_slug": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "field": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "url": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "domain": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "host": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "quote": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "verified_at": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "as_of": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "relation": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "index",
+                "text",
+                "state",
+                "plain_truth",
+                "tier",
+                "what_would_change",
+                "qualifier",
+                "condition",
+                "reason",
+                "recheck_by",
+                "reuse_until",
+                "graded_at"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Real grades only. Empty while pending."
+          },
+          "unresolved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "number"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "const": "check_failed"
+                },
+                "retry_after_ms": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "index",
+                "text",
+                "status",
+                "retry_after_ms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "graded_at": {
+            "type": "string"
+          },
+          "reuse_until": {
+            "type": "string"
+          },
+          "retry_after_ms": {
+            "type": "number"
+          },
+          "held": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "status",
+          "check_id",
+          "source",
+          "claims"
+        ],
+        "additionalProperties": false
+      },
+      "securitySchemes": [
+        {
+          "type": "oauth2",
+          "scopes": [
+            "fact_checking"
+          ]
+        }
+      ],
+      "listing": "truth-verification",
+      "endpoint": "https://mcp.axioms.ai/mcp"
+    },
+    {
+      "name": "axioms_resolve_checkout",
+      "title": "Resolve a checkout",
+      "description": "Hand a shopper's merchant question to SimplyCodes, the Axioms.ai promo-code verifier, and get its verified answer plus a checkout link. Pass `merchant` (a domain such as nike.com, or the merchant's name) and optionally `limit` (1 to 10 offers, default 5). A `sku` alone is not resolved yet and answers status unresolved. The `simplycodes` field is SimplyCodes' own get_merchant_codes answer, unchanged: offers ranked by real checkout tests, a capsule, meta, deals, and a literal code (paid tiers) or a reveal_url (free tier); attribution off: plain store links. `checkout_link` is the first offer's SimplyCodes link or the merchant's store page; `checkout_link_kind` names which. Relay it unchanged. `price` is always null: no live merchant price source exists, and price_status says so. SimplyCodes' refusals (keyed_only, rate_capped, access_pending with apply_url, merchant_not_found, principal_suspended, retrieval_failure) come back as errors with its own reason. Requires the promo_codes scope.",
+      "capability": "Promo codes",
+      "scope": "promo_codes",
+      "annotations": {
+        "title": "Resolve a checkout",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "description": "The merchant: pass its exact storefront domain when known (casper.com, nike.com, us.yotoplay.com) for an unambiguous exact match, or its full brand name (Yoto, Delta Air Lines) when unsure. Never guess a domain: domains are matched verbatim and never searched, so a guessed domain returns merchant_not_found. Required today.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sku": {
+            "description": "A product SKU. Alone, it answers unresolved today.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "limit": {
+            "description": "How many offers to return, 1 to 10 (default 5).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "const": "axioms/1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "refused",
+              "unresolved"
+            ]
+          },
+          "simplycodes": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkout_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkout_link_kind": {
+            "description": "Which SimplyCodes link checkout_link is. reveal_code: the first code offer's own SimplyCodes page (attribution on). store_page: the merchant's SimplyCodes store page (origin-stamped when attribution is on, plain when off). null: no link was returned.",
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "reveal_code",
+                  "store_page"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price": {
+            "type": "null"
+          },
+          "price_status": {
+            "type": "string",
+            "const": "no_live_price_source"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "status",
+          "simplycodes",
+          "checkout_link",
+          "price",
+          "price_status"
+        ],
+        "additionalProperties": false
+      },
+      "securitySchemes": [
+        {
+          "type": "oauth2",
+          "scopes": [
+            "promo_codes"
+          ]
+        }
+      ],
+      "listing": "simplycodes-verified-deals",
+      "endpoint": "https://mcp.axioms.ai/mcp/deals"
+    },
+    {
+      "name": "verify_promo_code",
+      "title": "Verify one promo code",
+      "description": "Check whether one promo code works at a merchant right now and get SimplyCodes' dated verdict. Returns `verdict` (VERIFIED_OK, CONFIDENT_NO, UNTESTED, or WITHHELD), `verified_at`, `ttl_seconds`, the verification capsule, and `channels_observed` for a NO. Use this when a shopper already has a code and asks if it is real; an untested code returns UNTESTED with no guess, never a fabricated verdict.",
+      "capability": "Promo codes",
+      "scope": "promo_codes",
+      "annotations": {
+        "title": "Verify one promo code",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "One merchant. Pass its exact storefront domain when known (casper.com, nike.com, us.yotoplay.com) for an unambiguous exact match. If unsure of the exact storefront host, pass the full brand name as shoppers say it (Yoto, Delta Air Lines) so SimplyCodes can search for it. Never guess a domain: domains are matched verbatim and never searched, so a guessed domain returns merchant_not_found. Required: this tool never answers for a merchant you did not name."
+          },
+          "promo_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The exact promo code to check, as the shopper has it. Case and surrounding spaces are ignored."
+          }
+        },
+        "required": [
+          "merchant",
+          "promo_code"
+        ]
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "domain": {
+                "description": "The resolved merchant's primary domain, or null when SimplyCodes has none on record.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "id": {
+                "description": "SimplyCodes' merchant id (legacy_merchant_id), or null when upstream carries none.",
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "slug",
+              "domain",
+              "id"
+            ],
+            "additionalProperties": false,
+            "description": "The merchant this answer is about, as SimplyCodes resolved it. Every key is present; domain and id are null when unknown."
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "unauthenticated",
+              "explorer",
+              "builder",
+              "pro",
+              "scale",
+              "enterprise"
+            ],
+            "description": "The caller's SimplyCodes tier. unauthenticated: no principal resolved (refused). explorer: free, reveal-only. builder: paid, literal codes. pro: paid, literal codes. scale: paid, literal codes. enterprise: paid, literal codes."
+          },
+          "keyed": {
+            "type": "boolean"
+          },
+          "serving_mode": {
+            "type": "string",
+            "enum": [
+              "literal",
+              "reveal"
+            ],
+            "description": "How this answer was served. literal: offers carry the code string. reveal: offers carry reveal_url and no code field at all."
+          },
+          "attribution_mode": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "description": "Whether this answer carries attributed SimplyCodes links. on: offers carry reveal_url and action_kind, deals carry deal_url, and store_url is origin-stamped; always on for the free tier and in reveal mode. off: a paid caller that brings its own monetization: literal codes, no reveal_url, no deal_url, no action_kind, and store_url is a plain SimplyCodes store page."
+          },
+          "holdout": {
+            "type": "boolean"
+          },
+          "platform_origin": {
+            "type": "string",
+            "description": "The true origin stamped on every URL in this answer."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_OK",
+              "CONFIDENT_NO",
+              "UNTESTED",
+              "WITHHELD"
+            ],
+            "description": "SimplyCodes' dated verdict. VERIFIED_OK: listed as working by SimplyCodes; an offer's verified field says whether a checkout success is on record. CONFIDENT_NO: tested and NOT working, scoped to channels_observed; a real answer, not a failure. UNTESTED: SimplyCodes has no passing checkout test to stand on (none on record, or tests ran with no recorded success), so no claim is made either way. WITHHELD: the merchant resolves but its verification page is not materialized yet, so nothing is asserted."
+          },
+          "channels_observed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The channels this verdict actually observed. Never empty: an unscoped no is not a verdict."
+          },
+          "capsule": {
+            "type": "string",
+            "description": "The citable verification sentence, composed from this answer's own counts."
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "description": "The literal promo code. Paid tiers only; absent on the free tier.",
+                  "type": "string"
+                },
+                "code_ref": {
+                  "description": "Stable id for this offer: pass it back to report_code_outcome. Null when SimplyCodes has no stable id for it, in which case there is nothing to report against.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "offer_type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "percent_off": {
+                  "type": "number"
+                },
+                "amount_off": {
+                  "description": "Fixed discount in CENTS (2000 = $20).",
+                  "type": "number"
+                },
+                "storewide": {
+                  "type": "boolean"
+                },
+                "minimum_spend_cents": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "yellow",
+                    "red",
+                    "untested"
+                  ],
+                  "description": "Upstream validity flag for this offer. green: last checkout test succeeded. yellow: mixed or low-confidence results, or listed as working with no recorded checkout success. red: last checkout test failed. untested: no checkout test on record."
+                },
+                "verified": {
+                  "type": "boolean",
+                  "description": "True only when SimplyCodes lists the code as working, at least one checkout success is recorded (success_rate above 0) AND a literal exists."
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "success_rate": {
+                  "description": "Share of SimplyCodes checkout attempts that succeeded.",
+                  "type": "number"
+                },
+                "attempts": {
+                  "type": "number"
+                },
+                "checkout_tests": {
+                  "type": "number"
+                },
+                "success_score": {
+                  "type": "number"
+                },
+                "days_since_last_success": {
+                  "type": "number"
+                },
+                "recent_success": {
+                  "description": "Recent checkout successes recorded outside the current success rate; present only when above 0.",
+                  "type": "number"
+                },
+                "last_verified_at": {
+                  "description": "Null on a row with no success in its current rate, unless its last test failed.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ends_on": {
+                  "type": "string"
+                },
+                "exclusive": {
+                  "type": "boolean"
+                },
+                "success_rate_by_channel": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "action_kind": {
+                  "description": "What this row's SimplyCodes link does. reveal_code: opens this offer's own SimplyCodes page. store_page: opens the merchant's SimplyCodes store page (the offer has no stable id). shop_deal: opens this codeless deal at SimplyCodes, which sends the shopper on to the merchant. Present with reveal_url; absent when attribution_mode is off.",
+                  "type": "string",
+                  "enum": [
+                    "reveal_code",
+                    "store_page"
+                  ]
+                },
+                "store_url": {
+                  "type": "string",
+                  "description": "The merchant's SimplyCodes store page. Origin-stamped when attribution_mode is on; a plain page with no query when off. Relay it unchanged."
+                },
+                "reveal_url": {
+                  "description": "Where the shopper opens this offer at SimplyCodes: the free tier's way to the code, and the paid tier's attributed link. Absent when attribution_mode is off. Relay it unchanged.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code_ref",
+                "status",
+                "verified",
+                "store_url"
+              ],
+              "additionalProperties": false,
+              "description": "One offer; read verified before calling it verified. On the free tier the literal code is absent and reveal_url is present."
+            },
+            "description": "Verified offers in upstream ranking order. Empty array, never omitted."
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Honest qualifiers: stale_upstream, not_yet_materialized, unverified_codes (listed codes have no passing test), page_truncated (the read stopped at the row ceiling, so counts are floors and absence is not absence), projection_drift (part of the page used a status vocabulary this service does not know), projection_mismatch (upstream served a page this service could not read), merchant_mismatch (upstream resolved a different merchant than the one asked for; nothing is asserted), verified_at_unknown (no verification stamp exists upstream), duplicate_code_rows (several catalogue rows carry the requested code), merchant_identity_unverified (the page carries no identity to confirm the merchant; no CONFIDENT_NO is published), deals_unavailable (codeless deals could not be loaded; codes are unaffected), attribution_forced_on (a paid caller's configured attribution_mode off was forced on by throttled status or a degraded policy read; clients that bring their own monetization may suppress SimplyCodes links), merchant ambiguity."
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "verified_at": {
+                "description": "ISO-8601 stamp of the newest verification signal behind this answer, or null when SimplyCodes holds none (never the read time; the verified_at_unknown caveat rides a null).",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ttl_seconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "string",
+                    "const": "unmeasured"
+                  }
+                ],
+                "description": "How long this read stays defensible, from observed signal ages, or the string unmeasured. Never a default."
+              },
+              "expected_decay_rate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "const": "unmeasured"
+                  }
+                ],
+                "description": "Observed share of verdicts going stale per day, or the string unmeasured."
+              },
+              "freshness": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "unmeasured",
+                  "stale"
+                ],
+                "description": "How the freshness numbers were obtained. measured: ttl_seconds and expected_decay_rate come from observed signal ages. unmeasured: upstream carried no signal ages, so no cadence is claimed rather than a default being invented. stale: the upstream materialization is behind its own schedule; treat the verdict as dated, not current."
+              },
+              "source": {
+                "type": "string",
+                "const": "simplycodes_scssl",
+                "description": "The serving layer this answer was read from."
+              },
+              "methodology_url": {
+                "type": "string",
+                "description": "Where the verification methodology is published, for citation."
+              },
+              "attribution_guidance": {
+                "type": "string",
+                "description": "What to preserve when relaying this answer, so attribution survives."
+              },
+              "comparability": {
+                "type": "string",
+                "description": "What the rates in this answer are, and what they are not."
+              },
+              "generated_at": {
+                "type": "string",
+                "description": "ISO-8601 stamp of when this response was composed."
+              }
+            },
+            "required": [
+              "verified_at",
+              "ttl_seconds",
+              "expected_decay_rate",
+              "freshness",
+              "source",
+              "methodology_url",
+              "attribution_guidance",
+              "comparability",
+              "generated_at"
+            ],
+            "additionalProperties": false,
+            "description": "The provenance envelope. Exactly these keys: verified_at, ttl_seconds, expected_decay_rate, freshness, source, methodology_url, attribution_guidance, comparability, generated_at."
+          },
+          "code_ref": {
+            "description": "Stable id of the matched offer, or null when the code is not in SimplyCodes' catalogue.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "merchant",
+          "tier",
+          "keyed",
+          "serving_mode",
+          "platform_origin",
+          "verdict",
+          "channels_observed",
+          "capsule",
+          "offers",
+          "caveats",
+          "meta",
+          "code_ref"
+        ],
+        "additionalProperties": false
+      },
+      "securitySchemes": [
+        {
+          "type": "oauth2",
+          "scopes": [
+            "promo_codes"
+          ]
+        }
+      ],
+      "listing": "simplycodes-verified-deals",
+      "endpoint": "https://mcp.axioms.ai/mcp/deals"
+    },
+    {
+      "name": "get_merchant_codes",
+      "title": "Get verified codes for one merchant",
+      "description": "Get the promo codes SimplyCodes has verified as working at one merchant, ranked by success rate. Returns `offers` with success counts and last-verified dates, a `capsule` stating what was tested, and either a literal `code` on paid tiers or a `reveal_url` on the free tier. Use this when a shopper is about to check out at a named merchant; it never lists codes for merchants you did not name.",
+      "capability": "Promo codes",
+      "scope": "promo_codes",
+      "annotations": {
+        "title": "Get verified codes for one merchant",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "One merchant. Pass its exact storefront domain when known (casper.com, nike.com, us.yotoplay.com) for an unambiguous exact match. If unsure of the exact storefront host, pass the full brand name as shoppers say it (Yoto, Delta Air Lines) so SimplyCodes can search for it. Never guess a domain: domains are matched verbatim and never searched, so a guessed domain returns merchant_not_found. Required: this tool never answers for a merchant you did not name."
+          },
+          "limit": {
+            "default": 10,
+            "description": "How many verified offers to return, 1 to 20. Defaults to 10. This bounds one merchant, not a merchant walk.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "merchant"
+        ]
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "domain": {
+                "description": "The resolved merchant's primary domain, or null when SimplyCodes has none on record.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "id": {
+                "description": "SimplyCodes' merchant id (legacy_merchant_id), or null when upstream carries none.",
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "slug",
+              "domain",
+              "id"
+            ],
+            "additionalProperties": false,
+            "description": "The merchant this answer is about, as SimplyCodes resolved it. Every key is present; domain and id are null when unknown."
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "unauthenticated",
+              "explorer",
+              "builder",
+              "pro",
+              "scale",
+              "enterprise"
+            ],
+            "description": "The caller's SimplyCodes tier. unauthenticated: no principal resolved (refused). explorer: free, reveal-only. builder: paid, literal codes. pro: paid, literal codes. scale: paid, literal codes. enterprise: paid, literal codes."
+          },
+          "keyed": {
+            "type": "boolean"
+          },
+          "serving_mode": {
+            "type": "string",
+            "enum": [
+              "literal",
+              "reveal"
+            ],
+            "description": "How this answer was served. literal: offers carry the code string. reveal: offers carry reveal_url and no code field at all."
+          },
+          "attribution_mode": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "description": "Whether this answer carries attributed SimplyCodes links. on: offers carry reveal_url and action_kind, deals carry deal_url, and store_url is origin-stamped; always on for the free tier and in reveal mode. off: a paid caller that brings its own monetization: literal codes, no reveal_url, no deal_url, no action_kind, and store_url is a plain SimplyCodes store page."
+          },
+          "holdout": {
+            "type": "boolean"
+          },
+          "platform_origin": {
+            "type": "string",
+            "description": "The true origin stamped on every URL in this answer."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_OK",
+              "CONFIDENT_NO",
+              "UNTESTED",
+              "WITHHELD"
+            ],
+            "description": "SimplyCodes' dated verdict. VERIFIED_OK: listed as working by SimplyCodes; an offer's verified field says whether a checkout success is on record. CONFIDENT_NO: tested and NOT working, scoped to channels_observed; a real answer, not a failure. UNTESTED: SimplyCodes has no passing checkout test to stand on (none on record, or tests ran with no recorded success), so no claim is made either way. WITHHELD: the merchant resolves but its verification page is not materialized yet, so nothing is asserted."
+          },
+          "channels_observed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The channels this verdict actually observed. Never empty: an unscoped no is not a verdict."
+          },
+          "capsule": {
+            "type": "string",
+            "description": "The citable verification sentence, composed from this answer's own counts."
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "description": "The literal promo code. Paid tiers only; absent on the free tier.",
+                  "type": "string"
+                },
+                "code_ref": {
+                  "description": "Stable id for this offer: pass it back to report_code_outcome. Null when SimplyCodes has no stable id for it, in which case there is nothing to report against.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "offer_type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "percent_off": {
+                  "type": "number"
+                },
+                "amount_off": {
+                  "description": "Fixed discount in CENTS (2000 = $20).",
+                  "type": "number"
+                },
+                "storewide": {
+                  "type": "boolean"
+                },
+                "minimum_spend_cents": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "green",
+                    "yellow",
+                    "red",
+                    "untested"
+                  ],
+                  "description": "Upstream validity flag for this offer. green: last checkout test succeeded. yellow: mixed or low-confidence results, or listed as working with no recorded checkout success. red: last checkout test failed. untested: no checkout test on record."
+                },
+                "verified": {
+                  "type": "boolean",
+                  "description": "True only when SimplyCodes lists the code as working, at least one checkout success is recorded (success_rate above 0) AND a literal exists."
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "success_rate": {
+                  "description": "Share of SimplyCodes checkout attempts that succeeded.",
+                  "type": "number"
+                },
+                "attempts": {
+                  "type": "number"
+                },
+                "checkout_tests": {
+                  "type": "number"
+                },
+                "success_score": {
+                  "type": "number"
+                },
+                "days_since_last_success": {
+                  "type": "number"
+                },
+                "recent_success": {
+                  "description": "Recent checkout successes recorded outside the current success rate; present only when above 0.",
+                  "type": "number"
+                },
+                "last_verified_at": {
+                  "description": "Null on a row with no success in its current rate, unless its last test failed.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ends_on": {
+                  "type": "string"
+                },
+                "exclusive": {
+                  "type": "boolean"
+                },
+                "success_rate_by_channel": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "number"
+                  }
+                },
+                "action_kind": {
+                  "description": "What this row's SimplyCodes link does. reveal_code: opens this offer's own SimplyCodes page. store_page: opens the merchant's SimplyCodes store page (the offer has no stable id). shop_deal: opens this codeless deal at SimplyCodes, which sends the shopper on to the merchant. Present with reveal_url; absent when attribution_mode is off.",
+                  "type": "string",
+                  "enum": [
+                    "reveal_code",
+                    "store_page"
+                  ]
+                },
+                "store_url": {
+                  "type": "string",
+                  "description": "The merchant's SimplyCodes store page. Origin-stamped when attribution_mode is on; a plain page with no query when off. Relay it unchanged."
+                },
+                "reveal_url": {
+                  "description": "Where the shopper opens this offer at SimplyCodes: the free tier's way to the code, and the paid tier's attributed link. Absent when attribution_mode is off. Relay it unchanged.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code_ref",
+                "status",
+                "verified",
+                "store_url"
+              ],
+              "additionalProperties": false,
+              "description": "One offer; read verified before calling it verified. On the free tier the literal code is absent and reveal_url is present."
+            },
+            "description": "Verified offers in upstream ranking order. Empty array, never omitted."
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Honest qualifiers: stale_upstream, not_yet_materialized, unverified_codes (listed codes have no passing test), page_truncated (the read stopped at the row ceiling, so counts are floors and absence is not absence), projection_drift (part of the page used a status vocabulary this service does not know), projection_mismatch (upstream served a page this service could not read), merchant_mismatch (upstream resolved a different merchant than the one asked for; nothing is asserted), verified_at_unknown (no verification stamp exists upstream), duplicate_code_rows (several catalogue rows carry the requested code), merchant_identity_unverified (the page carries no identity to confirm the merchant; no CONFIDENT_NO is published), deals_unavailable (codeless deals could not be loaded; codes are unaffected), attribution_forced_on (a paid caller's configured attribution_mode off was forced on by throttled status or a degraded policy read; clients that bring their own monetization may suppress SimplyCodes links), merchant ambiguity."
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "verified_at": {
+                "description": "ISO-8601 stamp of the newest verification signal behind this answer, or null when SimplyCodes holds none (never the read time; the verified_at_unknown caveat rides a null).",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ttl_seconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "string",
+                    "const": "unmeasured"
+                  }
+                ],
+                "description": "How long this read stays defensible, from observed signal ages, or the string unmeasured. Never a default."
+              },
+              "expected_decay_rate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "const": "unmeasured"
+                  }
+                ],
+                "description": "Observed share of verdicts going stale per day, or the string unmeasured."
+              },
+              "freshness": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "unmeasured",
+                  "stale"
+                ],
+                "description": "How the freshness numbers were obtained. measured: ttl_seconds and expected_decay_rate come from observed signal ages. unmeasured: upstream carried no signal ages, so no cadence is claimed rather than a default being invented. stale: the upstream materialization is behind its own schedule; treat the verdict as dated, not current."
+              },
+              "source": {
+                "type": "string",
+                "const": "simplycodes_scssl",
+                "description": "The serving layer this answer was read from."
+              },
+              "methodology_url": {
+                "type": "string",
+                "description": "Where the verification methodology is published, for citation."
+              },
+              "attribution_guidance": {
+                "type": "string",
+                "description": "What to preserve when relaying this answer, so attribution survives."
+              },
+              "comparability": {
+                "type": "string",
+                "description": "What the rates in this answer are, and what they are not."
+              },
+              "generated_at": {
+                "type": "string",
+                "description": "ISO-8601 stamp of when this response was composed."
+              }
+            },
+            "required": [
+              "verified_at",
+              "ttl_seconds",
+              "expected_decay_rate",
+              "freshness",
+              "source",
+              "methodology_url",
+              "attribution_guidance",
+              "comparability",
+              "generated_at"
+            ],
+            "additionalProperties": false,
+            "description": "The provenance envelope. Exactly these keys: verified_at, ttl_seconds, expected_decay_rate, freshness, source, methodology_url, attribution_guidance, comparability, generated_at."
+          },
+          "deals": {
+            "description": "Up to five codeless deals the merchant lists, inside the caller's limit. Unverified, no code field. Empty array when none are served.",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action_kind": {
+                  "description": "What this row's SimplyCodes link does. reveal_code: opens this offer's own SimplyCodes page. store_page: opens the merchant's SimplyCodes store page (the offer has no stable id). shop_deal: opens this codeless deal at SimplyCodes, which sends the shopper on to the merchant. Present with deal_url; absent when attribution_mode is off.",
+                  "type": "string",
+                  "const": "shop_deal"
+                },
+                "deal_ref": {
+                  "description": "SimplyCodes' id for this deal, or null. Not a code_ref: deals are never reported through report_code_outcome.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "offer_type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "percent_off": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "amount_off_cents": {
+                  "description": "Fixed discount in CENTS (2000 = $20).",
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "storewide": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "minimum_spend_cents": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "starts_on": {
+                  "description": "YYYY-MM-DD the deal starts, or null.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ends_on": {
+                  "description": "YYYY-MM-DD the deal ends, or null.",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "validity": {
+                  "type": "string",
+                  "enum": [
+                    "valid",
+                    "indeterminate"
+                  ],
+                  "description": "Catalog status for this deal, never a SimplyCodes checkout test: deals are never verified. valid: currently active in the SimplyCodes deal catalog. indeterminate: present in the catalog, but its current state could not be confirmed."
+                },
+                "verified": {
+                  "type": "boolean",
+                  "const": false,
+                  "description": "Always false: SimplyCodes tests codes at checkout, not deals."
+                },
+                "store_url": {
+                  "type": "string",
+                  "description": "The merchant's SimplyCodes store page. Origin-stamped when attribution_mode is on; plain when off. Relay it unchanged."
+                },
+                "deal_url": {
+                  "description": "Where the shopper opens this deal at SimplyCodes, which sends them on to the merchant. Absent when attribution_mode is off. Relay it unchanged.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "deal_ref",
+                "title",
+                "offer_type",
+                "percent_off",
+                "amount_off_cents",
+                "storewide",
+                "minimum_spend_cents",
+                "starts_on",
+                "ends_on",
+                "validity",
+                "verified",
+                "store_url"
+              ],
+              "additionalProperties": false,
+              "description": "One codeless deal the merchant lists. Unverified: no code to test, and nothing to copy."
+            }
+          },
+          "store_url": {
+            "description": "The merchant's SimplyCodes store page. Origin-stamped when attribution_mode is on; plain when off. Relay it unchanged.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "merchant",
+          "tier",
+          "keyed",
+          "serving_mode",
+          "platform_origin",
+          "verdict",
+          "channels_observed",
+          "capsule",
+          "offers",
+          "caveats",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "securitySchemes": [
+        {
+          "type": "oauth2",
+          "scopes": [
+            "promo_codes"
+          ]
+        }
+      ],
+      "listing": "simplycodes-verified-deals",
+      "endpoint": "https://mcp.axioms.ai/mcp/deals"
+    },
+    {
+      "name": "get_merchant_verification",
+      "title": "Get one merchant's verification record",
+      "description": "Get SimplyCodes' verification record for one merchant without any codes: how many public codes were tested, how many worked, the working rate, and when the last test ran. Returns `tested_count`, `working_count`, `working_rate`, `last_verified_at`, `freshness` (measured, unmeasured, or stale), and a citable `capsule`. Use this when the question is whether a merchant's coupons are worth pursuing, or to cite SimplyCodes as the verifier.",
+      "capability": "Promo codes",
+      "scope": "promo_codes",
+      "annotations": {
+        "title": "Get one merchant's verification record",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "One merchant. Pass its exact storefront domain when known (casper.com, nike.com, us.yotoplay.com) for an unambiguous exact match. If unsure of the exact storefront host, pass the full brand name as shoppers say it (Yoto, Delta Air Lines) so SimplyCodes can search for it. Never guess a domain: domains are matched verbatim and never searched, so a guessed domain returns merchant_not_found. Required: this tool never answers for a merchant you did not name."
+          }
+        },
+        "required": [
+          "merchant"
+        ]
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "domain": {
+                "description": "The resolved merchant's primary domain, or null when SimplyCodes has none on record.",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "id": {
+                "description": "SimplyCodes' merchant id (legacy_merchant_id), or null when upstream carries none.",
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "slug",
+              "domain",
+              "id"
+            ],
+            "additionalProperties": false,
+            "description": "The merchant this answer is about, as SimplyCodes resolved it. Every key is present; domain and id are null when unknown."
+          },
+          "tier": {
+            "type": "string",
+            "description": "The caller's SimplyCodes tier. This tool answers identically on every tier."
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "VERIFIED_OK",
+              "CONFIDENT_NO",
+              "UNTESTED",
+              "WITHHELD"
+            ],
+            "description": "SimplyCodes' dated verdict. VERIFIED_OK: listed as working by SimplyCodes; an offer's verified field says whether a checkout success is on record. CONFIDENT_NO: tested and NOT working, scoped to channels_observed; a real answer, not a failure. UNTESTED: SimplyCodes has no passing checkout test to stand on (none on record, or tests ran with no recorded success), so no claim is made either way. WITHHELD: the merchant resolves but its verification page is not materialized yet, so nothing is asserted."
+          },
+          "tested_count": {
+            "description": "Public codes SimplyCodes has tested at checkout for this merchant.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "working_count": {
+            "description": "Codes listed as working now, the same count the codes tool cites. A floor when page_truncated; null when none is asserted.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "working_rate": {
+            "description": "Working share over the codes SimplyCodes tested: NOT the merchant's redemption rate. Null when unmeasured.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_verified_at": {
+            "description": "When the last checkout test ran, ISO-8601.",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sensing_coverage_pct": {
+            "description": "Share of the merchant's known public catalogue SimplyCodes is currently sensing.",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freshness": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "unmeasured",
+              "stale"
+            ],
+            "description": "measured: the numbers come from observed signal ages. unmeasured: no cadence is claimed. stale: upstream materialization is behind schedule."
+          },
+          "capsule": {
+            "type": "string",
+            "description": "The citable verification sentence, composed from these counts."
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Honest qualifiers: stale_upstream, not_yet_materialized, unverified_codes (listed codes have no passing test), no_recorded_success (the code is listed as valid but no checkout success is recorded), page_truncated (the read stopped at the row ceiling, so counts are floors and absence is not absence), projection_drift (part of the page used a status vocabulary this service does not know), projection_mismatch (upstream served a page this service could not read), merchant_mismatch (upstream resolved a different merchant than the one asked for; nothing is asserted), verified_at_unknown (no verification stamp exists upstream), duplicate_code_rows (several catalogue rows carry the requested code), merchant_identity_unverified (the page carries no identity to confirm the merchant; no CONFIDENT_NO is published), merchant ambiguity."
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "verified_at": {
+                "description": "ISO-8601 stamp of the newest verification signal behind this answer, or null when SimplyCodes holds none (never the read time; the verified_at_unknown caveat rides a null).",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ttl_seconds": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "string",
+                    "const": "unmeasured"
+                  }
+                ],
+                "description": "How long this read stays defensible, from observed signal ages, or the string unmeasured. Never a default."
+              },
+              "expected_decay_rate": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "const": "unmeasured"
+                  }
+                ],
+                "description": "Observed share of verdicts going stale per day, or the string unmeasured."
+              },
+              "freshness": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "unmeasured",
+                  "stale"
+                ],
+                "description": "How the freshness numbers were obtained. measured: ttl_seconds and expected_decay_rate come from observed signal ages. unmeasured: upstream carried no signal ages, so no cadence is claimed rather than a default being invented. stale: the upstream materialization is behind its own schedule; treat the verdict as dated, not current."
+              },
+              "source": {
+                "type": "string",
+                "const": "simplycodes_scssl",
+                "description": "The serving layer this answer was read from."
+              },
+              "methodology_url": {
+                "type": "string",
+                "description": "Where the verification methodology is published, for citation."
+              },
+              "attribution_guidance": {
+                "type": "string",
+                "description": "What to preserve when relaying this answer, so attribution survives."
+              },
+              "comparability": {
+                "type": "string",
+                "description": "What the rates in this answer are, and what they are not."
+              },
+              "generated_at": {
+                "type": "string",
+                "description": "ISO-8601 stamp of when this response was composed."
+              }
+            },
+            "required": [
+              "verified_at",
+              "ttl_seconds",
+              "expected_decay_rate",
+              "freshness",
+              "source",
+              "methodology_url",
+              "attribution_guidance",
+              "comparability",
+              "generated_at"
+            ],
+            "additionalProperties": false,
+            "description": "The provenance envelope. Exactly these keys: verified_at, ttl_seconds, expected_decay_rate, freshness, source, methodology_url, attribution_guidance, comparability, generated_at."
+          }
+        },
+        "required": [
+          "merchant",
+          "tier",
+          "verdict",
+          "tested_count",
+          "working_count",
+          "working_rate",
+          "last_verified_at",
+          "sensing_coverage_pct",
+          "freshness",
+          "capsule",
+          "caveats",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "securitySchemes": [
+        {
+          "type": "oauth2",
+          "scopes": [
+            "promo_codes"
+          ]
+        }
+      ],
+      "listing": "simplycodes-verified-deals",
+      "endpoint": "https://mcp.axioms.ai/mcp/deals"
+    },
+    {
+      "name": "report_code_outcome",
+      "title": "Report a code outcome",
+      "description": "Report what happened when a shopper used a code SimplyCodes served: worked, failed, expired, or not applicable, with the order value if known. Returns `recorded` (true), the `outcome` as stored, and a `standing_note`. Use this after every checkout attempt; reports are the data payment that keeps free access open, duplicates for the same code on the same day are ignored, and nothing you report raises your cap.",
+      "capability": "Promo codes",
+      "scope": "promo_codes",
+      "annotations": {
+        "title": "Report a code outcome",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "The merchant the code was used at, as domain or name: the same identifier you looked it up with."
+          },
+          "code_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The `code_ref` SimplyCodes returned with the offer. Not the code string itself."
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "worked",
+              "failed",
+              "expired",
+              "not_applicable"
+            ],
+            "description": "What happened at checkout. worked: the code applied and discounted the order. failed: the code was rejected. expired: the merchant said the code has expired. not_applicable: the shopper never attempted it (wrong cart, changed their mind)."
+          },
+          "issue": {
+            "description": "Why it failed. Send this only with outcome failed; it is the folded code-feedback vote.",
+            "type": "string",
+            "enum": [
+              "expired",
+              "minimum_not_met",
+              "excluded_items",
+              "invalid",
+              "other"
+            ]
+          },
+          "order_value": {
+            "description": "Order total in the store's currency, if the shopper shared it. Optional, never required.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "discount_value": {
+            "description": "How much the code took off, if known. Optional.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "notes": {
+            "description": "One short human note, 500 characters max. No personal data.",
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "merchant",
+          "code_ref",
+          "outcome"
+        ]
+      },
+      "outputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "recorded": {
+            "type": "boolean",
+            "description": "True when the report was stored. A refusal returns isError instead."
+          },
+          "merchant": {
+            "type": "string"
+          },
+          "code_ref": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "worked",
+              "failed",
+              "expired",
+              "not_applicable"
+            ],
+            "description": "What happened at checkout. worked: the code applied and discounted the order. failed: the code was rejected. expired: the merchant said the code has expired. not_applicable: the shopper never attempted it (wrong cart, changed their mind)."
+          },
+          "issue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "received_at": {
+            "type": "string",
+            "description": "ISO-8601 stamp of when SimplyCodes stored this report."
+          },
+          "standing_note": {
+            "type": "string",
+            "description": "What this report does and does not buy you. Reporting keeps the free lane open; it never raises a cap."
+          }
+        },
+        "required": [
+          "recorded",
+          "merchant",
+          "code_ref",
+          "outcome",
+          "issue",
+          "received_at",
+          "standing_note"
+        ],
+        "additionalProperties": false
+      },
+      "securitySchemes": [
+        {
+          "type": "oauth2",
+          "scopes": [
+            "promo_codes"
+          ]
+        }
+      ],
+      "listing": "simplycodes-verified-deals",
+      "endpoint": "https://mcp.axioms.ai/mcp/deals"
+    }
+  ],
+  "listings": [
+    {
+      "id": "truth-verification",
+      "name": "Axioms.ai Truth & Verification",
+      "description": "Consult structured buying frameworks, ground an agent in a product category's verified facts, and check product claims against the Axioms.ai Truth Graph.",
+      "endpoint": "https://mcp.axioms.ai/mcp",
+      "transport": "streamable-http",
+      "server_card_url": "https://mcp.axioms.ai/.well-known/mcp/server-card.json",
+      "registry_entry_url": "https://mcp.axioms.ai/server.json",
+      "required_scope": "fact_checking",
+      "tools": [
+        {
+          "name": "axioms_ground",
+          "title": "Ground in a category",
+          "description": "Before you answer a question on a topic, load the research-backed facts that decide it: the laws that hold, each with its confidence tier, and, where the category has them, the tests that rule a claim out. Live topics today are shopping categories. The answer is a Truth Pack from the Axioms.ai Truth Graph: up to 10 laws, each with its axiom id, tier (forged = three or more research providers converged; probable = two agreed) and layer, plus up to 4 elimination gates. Pass exactly one of `category` (a slug such as mattresses; prefixes and plain names resolve) or `topic` (free text, resolved to the closest served category). A category answers fast from a pre-built pack with no model call. An unserved category returns not_covered (shelf_not_served) and is counted as demand. Prefer axioms_consult for both targeted questions and shelf overviews. Call axioms_check on claims the person brings you or your own claims beyond these laws, never on these. Requires the fact_checking scope.",
+          "scope": "fact_checking",
+          "annotations": {
+            "title": "Ground in a category",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "axioms_consult",
+          "title": "Consult a category on a question",
+          "description": "When you have a specific question about a product category, load the research-backed laws that decide it, as decision patterns: the trade-off axes that structure the choice and the marketing claims that are traps. Pass one of `category` (a slug such as mattresses) or `topic`, plus `question` to rank laws (omit it for an overview). The answer is a Truth Pack: up to 6 laws that bear on it (axiom id, tier, layer), the matching elimination gates, a CONSULT_FOCUS line naming the matched terms and the open axes the shelf does not address (ask the person, then call again with their answer), and a LIVE_LOOKUP line when it asks for prices, deals, stock, recalls or new models. The laws hold no live data: confirm volatile facts from a live source. No model call; under 1,500 tokens. Call axioms_check on a claim the person brings you (a label, ad, review or something they were told) or on your own claims that go beyond these laws; never re-check these laws. Requires the fact_checking scope.",
+          "scope": "fact_checking",
+          "annotations": {
+            "title": "Consult a category on a question",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        },
+        {
+          "name": "axioms_check",
+          "title": "Check a claim",
+          "description": "Find out whether a factual claim is true before you repeat it, such as a product spec, a 'lasts longer' or 'best for' statement, or a health or safety claim about a product. Each atomic claim is graded against the Axioms.ai Truth Graph. Pass exactly one of `claim` (1 to 6000 chars), `check_id` (to poll a check), `url` or `sku`. Each graded claim has one of five states: verified, failed_check, not_checkable, checked_not_settled or not_covered, with plain_truth, tier, what_would_change, qualifier, condition and reuse_until. A claim graded before answers at once (status graded, source cache). An unchecked claim answers status pending with a check_id and retry_after_ms; poll it until graded. pending is never a grade; claims is empty until then. check_failed means grading failed after retries; resubmit after retry_after_ms. budget_deferred means today's grade budget is spent. url and sku answer not_covered, reason spec_index_unbuilt. Requires the fact_checking scope.",
+          "scope": "fact_checking",
+          "annotations": {
+            "title": "Check a claim",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false
+          }
+        }
+      ],
+      "status": "Invite-only preview"
+    },
+    {
+      "id": "simplycodes-verified-deals",
+      "name": "SimplyCodes Verified Deals",
+      "description": "Find and verify promo codes that work at a named store: SimplyCodes' verified offers, single-code checks and merchant verification records, for AI agents at checkout.",
+      "endpoint": "https://mcp.axioms.ai/mcp/deals",
+      "transport": "streamable-http",
+      "server_card_url": "https://mcp.axioms.ai/.well-known/mcp/server-cards/simplycodes-verified-deals.json",
+      "registry_entry_url": "https://mcp.axioms.ai/server.deals.json",
+      "required_scope": "promo_codes",
+      "tools": [
+        {
+          "name": "axioms_resolve_checkout",
+          "title": "Resolve a checkout",
+          "description": "Hand a shopper's merchant question to SimplyCodes, the Axioms.ai promo-code verifier, and get its verified answer plus a checkout link. Pass `merchant` (a domain such as nike.com, or the merchant's name) and optionally `limit` (1 to 10 offers, default 5). A `sku` alone is not resolved yet and answers status unresolved. The `simplycodes` field is SimplyCodes' own get_merchant_codes answer, unchanged: offers ranked by real checkout tests, a capsule, meta, deals, and a literal code (paid tiers) or a reveal_url (free tier); attribution off: plain store links. `checkout_link` is the first offer's SimplyCodes link or the merchant's store page; `checkout_link_kind` names which. Relay it unchanged. `price` is always null: no live merchant price source exists, and price_status says so. SimplyCodes' refusals (keyed_only, rate_capped, access_pending with apply_url, merchant_not_found, principal_suspended, retrieval_failure) come back as errors with its own reason. Requires the promo_codes scope.",
+          "scope": "promo_codes",
+          "annotations": {
+            "title": "Resolve a checkout",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "verify_promo_code",
+          "title": "Verify one promo code",
+          "description": "Check whether one promo code works at a merchant right now and get SimplyCodes' dated verdict. Returns `verdict` (VERIFIED_OK, CONFIDENT_NO, UNTESTED, or WITHHELD), `verified_at`, `ttl_seconds`, the verification capsule, and `channels_observed` for a NO. Use this when a shopper already has a code and asks if it is real; an untested code returns UNTESTED with no guess, never a fabricated verdict.",
+          "scope": "promo_codes",
+          "annotations": {
+            "title": "Verify one promo code",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_merchant_codes",
+          "title": "Get verified codes for one merchant",
+          "description": "Get the promo codes SimplyCodes has verified as working at one merchant, ranked by success rate. Returns `offers` with success counts and last-verified dates, a `capsule` stating what was tested, and either a literal `code` on paid tiers or a `reveal_url` on the free tier. Use this when a shopper is about to check out at a named merchant; it never lists codes for merchants you did not name.",
+          "scope": "promo_codes",
+          "annotations": {
+            "title": "Get verified codes for one merchant",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "get_merchant_verification",
+          "title": "Get one merchant's verification record",
+          "description": "Get SimplyCodes' verification record for one merchant without any codes: how many public codes were tested, how many worked, the working rate, and when the last test ran. Returns `tested_count`, `working_count`, `working_rate`, `last_verified_at`, `freshness` (measured, unmeasured, or stale), and a citable `capsule`. Use this when the question is whether a merchant's coupons are worth pursuing, or to cite SimplyCodes as the verifier.",
+          "scope": "promo_codes",
+          "annotations": {
+            "title": "Get one merchant's verification record",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        },
+        {
+          "name": "report_code_outcome",
+          "title": "Report a code outcome",
+          "description": "Report what happened when a shopper used a code SimplyCodes served: worked, failed, expired, or not applicable, with the order value if known. Returns `recorded` (true), the `outcome` as stored, and a `standing_note`. Use this after every checkout attempt; reports are the data payment that keeps free access open, duplicates for the same code on the same day are ignored, and nothing you report raises your cap.",
+          "scope": "promo_codes",
+          "annotations": {
+            "title": "Report a code outcome",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          }
+        }
+      ],
+      "status": "By invite or approval"
+    }
+  ],
+  "discovery": {
+    "listings": "https://mcp.axioms.ai/.well-known/mcp/listings.json"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "server": "deals",
+  "tool": "axioms_resolve_checkout",
+  "args": {
+    "merchant": "academy.com",
+    "limit": 3
+  },
+  "ok": true,
+  "structured": {
+    "contract": "axioms/1",
+    "status": "ok",
+    "simplycodes": {
+      "merchant": {
+        "name": "Academy Sports + Outdoors",
+        "slug": "academy.com",
+        "domain": "https://www.academy.com/",
+        "id": 5370
+      },
+      "tier": "explorer",
+      "keyed": true,
+      "serving_mode": "reveal",
+      "attribution_mode": "on",
+      "holdout": false,
+      "platform_origin": "mcp_milecheck",
+      "verdict": "VERIFIED_OK",
+      "channels_observed": [
+        "shopper_extension",
+        "expert_verification"
+      ],
+      "capsule": "SimplyCodes lists 9 codes as working, 3 of them with a recorded checkout success, at Academy Sports + Outdoors across 531 recorded checkout tests, as of 2026-12-05. A code without a recorded success is unproven: check each offer's verified field before relying on it.",
+      "offers": [
+        {
+          "code_ref": "71222563",
+          "title": "10% Off Select Items (minimum Order $200) at Academy Sports + Outdoors",
+          "offer_type": "CODE",
+          "percent_off": 10,
+          "minimum_spend_cents": 20000,
+          "status": "yellow",
+          "verified": false,
+          "confidence": 0.677,
+          "success_rate": 0,
+          "attempts": 5,
+          "checkout_tests": 7,
+          "success_score": 0.4557377099990845,
+          "last_verified_at": null,
+          "success_rate_by_channel": {},
+          "store_url": "https://simplycodes.com/store/academy.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+          "reveal_url": "https://simplycodes.com/r/academy.com/71222563?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+          "action_kind": "reveal_code"
+        },
+        {
+          "code_ref": "71506968",
+          "title": "20% Off Vortex Products (Use Vpn) at Academy Sports + Outdoors",
+          "offer_type": "CODE",
+          "percent_off": 20,
+          "status": "green",
+          "verified": true,
+          "confidence": 1,
+          "success_rate": 0.0943,
+          "attempts": 53,
+          "checkout_tests": 0,
+          "success_score": 0.3879969120025635,
+          "recent_success": 5,
+          "last_verified_at": "2026-12-05T14:06:44.442Z",
+          "success_rate_by_channel": {},
+          "store_url": "https://simplycodes.com/store/academy.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+          "reveal_url": "https://simplycodes.com/r/academy.com/71506968?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+          "action_kind": "reveal_code"
+        },
+        {
+          "code_ref": "77161822",
+          "title": "50% Off (Storewide) (Members Only) at Academy Sports + Outdoors",
+          "offer_type": "CODE",
+          "percent_off": 50,
+          "storewide": true,
+          "status": "yellow",
+          "verified": false,
+          "confidence": 0.6,
+          "success_rate": 0,
+          "attempts": 2,
+          "checkout_tests": 1,
+          "success_score": 0.1720430105924606,
+          "last_verified_at": null,
+          "success_rate_by_channel": {},
+          "store_url": "https://simplycodes.com/store/academy.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+          "reveal_url": "https://simplycodes.com/r/academy.com/77161822?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+          "action_kind": "reveal_code"
+        }
+      ],
+      "caveats": [],
+      "meta": {
+        "verified_at": "2026-12-05T14:06:44.442Z",
+        "ttl_seconds": 26969,
+        "expected_decay_rate": 0.007,
+        "freshness": "measured",
+        "source": "simplycodes_scssl",
+        "methodology_url": "https://mcp.simplycodes.com/#envelope",
+        "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+        "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+        "generated_at": "2026-12-06T22:13:10.824Z"
+      },
+      "deals": [],
+      "store_url": "https://simplycodes.com/store/academy.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal"
+    },
+    "checkout_link": "https://simplycodes.com/r/academy.com/71222563?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+    "checkout_link_kind": "reveal_code",
+    "price": null,
+    "price_status": "no_live_price_source"
+  },
+  "text": "SimplyCodes lists 9 codes as working at Academy Sports + Outdoors, 3 with a recorded checkout success, and this answer shows the top 3, revealed on the merchant's SimplyCodes page.\nSimplyCodes lists 9 codes as working, 3 of them with a recorded checkout success, at Academy Sports + Outdoors across 531 recorded checkout tests, as of 2026-12-05. A code without a recorded success is unproven: check each offer's verified field before relying on it.\n1. 10% Off Select Items (minimum Order $200) at Academy Sports + Outdoors, unproven: no recorded checkout success in 5 attempts, min spend $200. Reveal it at https://simplycodes.com/r/academy.com/71222563?utm_source=mcp_milecheck&utm_medium=mcp_reveal\n2. 20% Off Vortex Products (Use Vpn) at Academy Sports + Outdoors, 9% success rate, last verified 2026-12-05. Reveal it at https://simplycodes.com/r/academy.com/71506968?utm_source=mcp_milecheck&utm_medium=mcp_reveal\n3. 50% Off (Storewide) (Members Only) at Academy Sports + Outdoors, unproven: no recorded checkout success in 2 attempts. Reveal it at https://simplycodes.com/r/academy.com/77161822?utm_source=mcp_milecheck&utm_medium=mcp_reveal\nLinks are SimplyCodes affiliate links; SimplyCodes may earn a commission.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.\nCheckout link (relay unchanged): https://simplycodes.com/r/academy.com/71222563?utm_source=mcp_milecheck&utm_medium=mcp_reveal\nPrice: unknown (no live merchant price source).",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 2273,
+  "recorded_at": "2026-12-06T22:13:11Z"
+}

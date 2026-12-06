@@ -1,0 +1,49 @@
+{
+  "server": "deals",
+  "tool": "verify_promo_code",
+  "args": {
+    "merchant": "academy.com",
+    "promo_code": "HOLIDAY50"
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Academy Sports + Outdoors",
+      "slug": "academy.com",
+      "domain": "https://www.academy.com/",
+      "id": 5370
+    },
+    "tier": "explorer",
+    "keyed": true,
+    "serving_mode": "reveal",
+    "attribution_mode": "on",
+    "holdout": false,
+    "platform_origin": "mcp_milecheck",
+    "verdict": "UNTESTED",
+    "channels_observed": [
+      "shopper_extension",
+      "expert_verification"
+    ],
+    "capsule": "SimplyCodes has no checkout test on record for the code you asked about at Academy Sports + Outdoors, so it makes no claim either way \u2014 not a yes, and not a no. SimplyCodes lists 9 codes as working, 3 of them with a recorded checkout success, at Academy Sports + Outdoors across 531 recorded checkout tests, as of 2026-12-05. A code without a recorded success is unproven: check each offer's verified field before relying on it.",
+    "offers": [],
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-12-05T15:42:46.175Z",
+      "ttl_seconds": 26969,
+      "expected_decay_rate": 0.007,
+      "freshness": "measured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T22:13:08.880Z"
+    },
+    "code_ref": null
+  },
+  "text": "SimplyCodes has no checkout test on record for the code you asked about at Academy Sports + Outdoors, so it makes no claim either way \u2014 not a yes, and not a no. SimplyCodes lists 9 codes as working, 3 of them with a recorded checkout success, at Academy Sports + Outdoors across 531 recorded checkout tests, as of 2026-12-05. A code without a recorded success is unproven: check each offer's verified field before relying on it.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 1660,
+  "recorded_at": "2026-12-06T22:13:09Z"
+}

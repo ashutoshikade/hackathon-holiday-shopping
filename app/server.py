@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app import planner, settings
+from app import actions, planner, settings
 from app.mcp_client import McpHub
 from app.models import CallEvent, RunFinished, RunStarted
 
@@ -74,6 +74,57 @@ async def api_run(
     asyncio.create_task(run_pipeline(em, params))
     return StreamingResponse(em.stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+class CheckoutReq(BaseModel):
+    merchant: str
+    mode: str | None = None
+
+
+class VerifyReq(BaseModel):
+    merchant: str
+    promo_code: str
+    mode: str | None = None
+
+
+class ReportReq(BaseModel):
+    merchant: str
+    code_ref: str
+    outcome: str  # worked | failed | expired | not_applicable
+    issue: str | None = None
+    mode: str | None = None
+
+
+class HypeReq(BaseModel):
+    claim: str
+    mode: str | None = None
+
+
+def _mode(m: str | None) -> str:
+    m = m or DEFAULT_MODE
+    return m if m in ("live", "replay") else DEFAULT_MODE
+
+
+@app.post("/api/checkout")
+async def api_checkout(req: CheckoutReq) -> JSONResponse:
+    return JSONResponse(await actions.checkout(req.merchant, _mode(req.mode)))
+
+
+@app.post("/api/verify_code")
+async def api_verify_code(req: VerifyReq) -> JSONResponse:
+    return JSONResponse(await actions.verify_code(req.merchant, req.promo_code.strip()[:64], _mode(req.mode)))
+
+
+@app.post("/api/report")
+async def api_report(req: ReportReq) -> JSONResponse:
+    if req.outcome not in ("worked", "failed", "expired", "not_applicable"):
+        return JSONResponse({"ok": False, "error_code": "bad_outcome"}, status_code=400)
+    return JSONResponse(await actions.report(req.merchant, req.code_ref, req.outcome, req.issue, _mode(req.mode)))
+
+
+@app.post("/api/hype")
+async def api_hype(req: HypeReq) -> JSONResponse:
+    return JSONResponse(await actions.hype_check(req.claim.strip()[:600], _mode(req.mode)))
 
 
 @app.get("/api/hero")

@@ -1,0 +1,40 @@
+{
+  "server": "truth",
+  "tool": "axioms_check",
+  "args": {
+    "check_id": "chk_39f62a7c0ab22d93a52f557e65f52451"
+  },
+  "ok": true,
+  "structured": {
+    "contract": "axioms/1",
+    "status": "graded",
+    "check_id": "chk_39f62a7c0ab22d93a52f557e65f52451",
+    "source": "cache",
+    "claims": [
+      {
+        "index": 0,
+        "text": "Carbon-plated running shoes make every runner 4% faster.",
+        "state": "checked_not_settled",
+        "plain_truth": "The closest finding we hold on this disputes the claim, but it comes from a pre-v4 unchallenged source and has not yet cleared cross-model adversarial review, so it cannot mark this claim false.",
+        "tier": null,
+        "what_would_change": "An adversarially challenged ADP v4+ truth or primary product record settling this exact point.",
+        "qualifier": null,
+        "condition": null,
+        "reason": null,
+        "recheck_by": "2027-01-05",
+        "reuse_until": "2027-01-05T00:00:00.000Z",
+        "graded_at": "2026-12-06T22:13:04.611Z",
+        "claim_type": "mechanism",
+        "decided_by": "axioms"
+      }
+    ],
+    "graded_at": "2026-12-06T22:13:04.611Z",
+    "reuse_until": "2027-01-05T00:00:00.000Z"
+  },
+  "text": "graded (cache) chk_39f62a7c0ab22d93a52f557e65f52451; reuse until 2027-01-05T00:00:00.000Z\n[0] checked_not_settled: Carbon-plated running shoes make every runner 4% faster. \u2014 The closest finding we hold on this disputes the claim, but it comes from a pre-v4 unchallenged source and has not yet cleared cross-model adversarial review, so it cannot mark this claim false. (what would change: An adversarially challenged ADP v4+ truth or primary product record settling this exact point.)",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 572,
+  "recorded_at": "2026-12-06T22:13:07Z"
+}

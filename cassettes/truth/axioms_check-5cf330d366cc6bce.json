@@ -1,0 +1,23 @@
+{
+  "server": "truth",
+  "tool": "axioms_check",
+  "args": {
+    "claim": "Carbon-plated running shoes make every runner 4% faster.",
+    "category": "running-shoes"
+  },
+  "ok": true,
+  "structured": {
+    "contract": "axioms/1",
+    "status": "pending",
+    "check_id": "chk_39f62a7c0ab22d93a52f557e65f52451",
+    "source": "fresh",
+    "claims": [],
+    "retry_after_ms": 3000
+  },
+  "text": "pending: grading has started and usually takes ~15-25s (occasionally 1-2 minutes). Poll axioms_check with check_id chk_39f62a7c0ab22d93a52f557e65f52451, first after 3000 ms, then every 3-5s while status is pending; stop on graded, budget_deferred, check_failed or refused, and follow retry_after_ms. No claim is graded yet.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 1978,
+  "recorded_at": "2026-12-06T22:12:53Z"
+}

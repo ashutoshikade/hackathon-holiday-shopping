@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MileCheck: should I buy these running shoes?</title>
+<!-- Tailwind CDN build, vendored so the page still renders if venue wifi drops. -->
+<script src="vendor/tailwindcss.js"></script>
+<style>
+  html { font-size: 18px; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  @keyframes shimmer { 0% { background-position: -400px 0 } 100% { background-position: 400px 0 } }
+  .skel { border-radius: .4rem; background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 800px 100%; animation: shimmer 1.4s linear infinite; }
+  @keyframes pop { from { transform: scale(.97); opacity: .4 } to { transform: scale(1); opacity: 1 } }
+  .pop { animation: pop .25s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .skel, .pop { animation: none; } }
+  .chip { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .55rem; border-radius: 9999px; border-width: 2px; font-size: .72rem; font-weight: 800; letter-spacing: .03em; white-space: nowrap; cursor: help; vertical-align: middle; }
+  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased">
+
+<header class="bg-white border-b-2 border-slate-300">
+  <div class="max-w-[1500px] mx-auto px-6 py-4 flex items-center gap-4">
+    <div class="flex-1 min-w-0">
+      <h1 class="text-3xl font-black tracking-tight">MileCheck</h1>
+      <p class="text-slate-700">Should I buy these running shoes today? Every number carries its evidence.</p>
+    </div>
+    <div id="health" class="text-sm text-slate-600 text-right hidden md:block"></div>
+    <div id="modeBadge" role="status" aria-live="polite"
+         class="px-5 py-2 rounded-lg border-4 border-slate-400 bg-white text-slate-600 text-2xl font-black tracking-wide whitespace-nowrap">
+      ○ IDLE
+    </div>
+  </div>
+</header>
+
+<main class="max-w-[1500px] mx-auto px-6 py-5 space-y-5">
+
+  <!-- Controls -->
+  <form id="runForm" class="bg-white rounded-xl border-2 border-slate-300 p-5 space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+      <label class="lg:col-span-7 block">
+        <span class="font-bold">Product page URL</span>
+        <input id="productUrl" type="url" inputmode="url" placeholder="https://store.example/your-shoe"
+               class="mt-1 w-full rounded-lg border-2 border-slate-400 px-3 py-2 mono text-base">
+      </label>
+      <label class="lg:col-span-3 block">
+        <span class="font-bold">Hero retailers</span>
+        <select id="heroPick" class="mt-1 w-full rounded-lg border-2 border-slate-400 px-3 py-2 bg-white">
+          <option value="">(loading)</option>
+        </select>
+      </label>
+      <label class="lg:col-span-2 block">
+        <span class="font-bold">Mode</span>
+        <select id="modePick" class="mt-1 w-full rounded-lg border-2 border-slate-400 px-3 py-2 bg-white">
+          <option value="">Server default</option>
+          <option value="live">Live</option>
+          <option value="replay">Replay</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+      <fieldset class="lg:col-span-4">
+        <legend class="font-bold">Where do your shoe miles come from?</legend>
+        <div class="mt-1 flex gap-2">
+          <label class="flex-1 flex items-center gap-2 rounded-lg border-2 border-slate-400 px-3 py-2 cursor-pointer">
+            <input type="radio" name="need" value="strava" checked class="w-5 h-5"> <span>Strava</span>
+          </label>
+          <label class="flex-1 flex items-center gap-2 rounded-lg border-2 border-slate-400 px-3 py-2 cursor-pointer">
+            <input type="radio" name="need" value="manual" class="w-5 h-5"> <span>I'll type them</span>
+          </label>
+        </div>
+      </fieldset>
+      <div id="manualFields" class="lg:col-span-5 grid grid-cols-5 gap-3 hidden">
+        <label class="col-span-3 block">
+          <span class="font-bold">Your current shoe</span>
+          <input id="shoe" type="text" placeholder="e.g. Brooks Ghost 16"
+                 class="mt-1 w-full rounded-lg border-2 border-slate-400 px-3 py-2">
+        </label>
+        <label class="col-span-2 block">
+          <span class="font-bold">Miles on it</span>
+          <input id="miles" type="number" min="0" max="5000" step="1" placeholder="e.g. 380"
+                 class="mt-1 w-full rounded-lg border-2 border-slate-400 px-3 py-2">
+        </label>
+      </div>
+      <p id="stravaHint" class="lg:col-span-5 text-slate-700 text-base">
+        Reads only your own shoes and last 4 weeks of runs. Shown on this screen only, never stored or sent to a model.
+        <span class="font-bold text-[#FC5200]">Powered by Strava</span>
+      </p>
+      <div class="lg:col-span-3">
+        <button id="runBtn" type="submit"
+                class="w-full rounded-xl bg-blue-700 hover:bg-blue-800 disabled:bg-slate-400 text-white text-2xl font-black px-6 py-4">
+          Run MileCheck
+        </button>
+      </div>
+    </div>
+    <p id="formError" class="hidden text-red-800 font-bold" role="alert"></p>
+  </form>
+
+  <div id="banners" class="space-y-2" aria-live="assertive"></div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT: the story -->
+    <div class="xl:col-span-7 space-y-5">
+
+      <section class="bg-white rounded-xl border-2 border-slate-300 p-5" aria-labelledby="hNeed">
+        <h2 id="hNeed" class="text-xl font-black text-slate-700"><span class="text-slate-400">1</span> Do you need new shoes?</h2>
+        <div id="need" class="mt-3"></div>
+      </section>
+
+      <section class="bg-white rounded-xl border-2 border-slate-300 p-5" aria-labelledby="hMerch">
+        <h2 id="hMerch" class="text-xl font-black text-slate-700"><span class="text-slate-400">2</span> Which stores check out?</h2>
+        <div id="merchants" class="mt-3 space-y-2"></div>
+      </section>
+
+      <section class="bg-white rounded-xl border-2 border-slate-300 p-5" aria-labelledby="hDeal">
+        <h2 id="hDeal" class="text-xl font-black text-slate-700"><span class="text-slate-400">3</span> Is there a deal that really works?</h2>
+        <div id="deals" class="mt-3 space-y-4"></div>
+      </section>
+
+      <section class="bg-white rounded-xl border-2 border-slate-300 p-5" aria-labelledby="hPrice">
+        <h2 id="hPrice" class="text-xl font-black text-slate-700"><span class="text-slate-400">4</span> What does the store page say right now?</h2>
+        <div id="prices" class="mt-3 space-y-2"></div>
+      </section>
+
+      <section id="verdictCard" class="rounded-xl border-4 border-slate-300 bg-white p-6" aria-labelledby="hVerdict" aria-live="polite">
+        <h2 id="hVerdict" class="text-xl font-black text-slate-700"><span class="text-slate-400">5</span> Verdict</h2>
+        <div id="verdict" class="mt-3"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT: the evidence trail -->
+    <div class="xl:col-span-5 space-y-5 xl:sticky xl:top-4">
+      <section class="bg-white rounded-xl border-2 border-slate-300 p-5" aria-labelledby="hBudget">
+        <h2 id="hBudget" class="text-xl font-black text-slate-700">Call budget</h2>
+        <div id="budget" class="mt-3"></div>
+      </section>
+
+      <section class="bg-slate-950 rounded-xl border-2 border-slate-800 p-4" aria-labelledby="hLog">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 id="hLog" class="text-xl font-black text-white">Live call log</h2>
+          <span id="logSummary" class="text-slate-300 text-sm mono"></span>
+        </div>
+        <div class="mt-2 grid grid-cols-[4.4rem_3.2rem_1fr_3rem_3.6rem] gap-x-2 text-xs text-slate-400 mono uppercase border-b border-slate-700 pb-1">
+          <span>time</span><span>server</span><span>tool</span><span class="text-right">ms</span><span class="text-right">status</span>
+        </div>
+        <div id="log" class="mono text-sm leading-7 max-h-[30rem] overflow-y-auto" role="log" aria-live="off"></div>
+        <p class="mt-2 text-xs text-slate-400">
+          <span class="text-amber-300 font-bold">● CAP</span> = counts toward the SimplyCodes promo cap.
+          Arguments are redacted server-side; hover a row to see them.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Footer: always visible -->
+  <section class="bg-white rounded-xl border-4 border-slate-800 p-5" aria-labelledby="hUnv">
+    <h2 id="hUnv" class="text-2xl font-black">What we couldn't verify</h2>
+    <div id="unverified" class="mt-3"></div>
+  </section>
+
+  <footer class="text-sm text-slate-600 pb-8 flex flex-wrap gap-x-6 gap-y-1">
+    <span>Deal verification: SimplyCodes via the Axioms MCP servers.</span>
+    <span>Prices: read from each store's own page (JSON-LD), never estimated.</span>
+    <span>Activity data: <span class="font-bold text-[#FC5200]">Powered by Strava</span></span>
+    <span id="runMeta" class="mono"></span>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

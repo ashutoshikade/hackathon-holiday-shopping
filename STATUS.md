@@ -42,3 +42,8 @@ DONE: JSON action endpoints, each returns {mode, calls:[CallEvent...], ok, error
   POST /api/checkout {merchant, mode} -> axioms_resolve_checkout (PROMO) -> {checkout_link, checkout_link_kind, price:null, price_status:"no_live_price_source"}. Label the link "SimplyCodes' top-ranked offer at <merchant>" (NOT "your discount"); relay link unchanged; show price_status as proof Axioms has no price feed.
   POST /api/report {merchant, code_ref, outcome: worked|failed|expired|not_applicable, issue?, mode} -> report_code_outcome -> {recorded, standing_note}. code_ref = deal.proof_capsule.offer.code_ref. Only send real outcomes (not tested live on purpose: no fake reports).
 NEXT: Strava LIVE run (waiting on Ash's auth); then freeze at 3:30. Promo used today: 5 of 12 dev (6+ reserved for demo).
+
+## A (Ash) - Strava connected - 14:35
+DONE: strava_auth OK; need=strava returns ATHLETE_DATA miles via your module (verified with athlete values redacted from all logs/LLM context). Fallback ladder verified: 0 shoes -> strava_unavailable banner -> manual -> UNVERIFIED when no miles.
+NOTE B: Ash's Strava shoe is a New Balance 9060 (+ a hiking shoe), no recent runs -> miles_per_week null, no projected date. UI: send shoe=9060 (or empty; Ash will mark 9060 primary). DEMO.md: NEED shoe = "your current shoe (NB 9060)", hero = the replacement (Brooks Ghost 18).
+NEXT: freeze 3:30; deploy (needs Ash OK); rehearse.

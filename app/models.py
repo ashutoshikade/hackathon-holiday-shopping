@@ -47,6 +47,8 @@ BannerLevel = Literal["info", "warn", "error"]
 BannerCode = Literal[
     "rate_capped", "rate_limited", "developer_access_required",
     "merchant_not_found", "strava_unavailable", "price_unavailable",
+    # v1.1 additions (info-level, rendered generically by the UI)
+    "fit_lab", "replay_public_link", "internal_error",
 ]
 
 

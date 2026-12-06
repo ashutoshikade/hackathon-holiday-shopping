@@ -1,0 +1,14 @@
+# Hero product for the demo. Owner: B (Jay).
+# Each URL was fetched with a plain HTTP client on 2026-12-06 and exposes a JSON-LD price.
+# Domains are derived from the product URLs (host minus "www.").
+shoe_model: "Brooks Ghost 18"
+retailers:
+  - name: "Zappos"
+    domain: "zappos.com"
+    product_url: "https://www.zappos.com/p/brooks-ghost-18-black-grey-white/product/10041249/color/4564"
+  - name: "Academy Sports + Outdoors"
+    domain: "academy.com"
+    product_url: "https://www.academy.com/p/brooks-mens-ghost-18-running-shoes"
+  - name: "Fleet Feet"
+    domain: "fleetfeet.com"
+    product_url: "https://www.fleetfeet.com/products/mens-brooks-ghost-18"

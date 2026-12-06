@@ -66,3 +66,8 @@ Q&A line (QA.md): "Shoe Fit Lab" roadmap: compare your OWN runs per shoe (HR at 
 ## A (Ash) - Fit Lab merged - 15:47
 DONE: Strava runs tagged (37 runs -> Adidas, 3 hikes -> Columbia; Ash's real gear, his OK). New Fit Lab (app/fit.py): your own runs per shoe + axioms_ground with a bucketed `context` (never stored) -> 3 forged laws (cadence 170-180 spm vs your 156; >10% weekly jump risk; comfort-filter primacy). No shoe-vs-shoe claim unless 5+ runs on 2 shoes. Emits optional `fit` event + info banner `fit_lab` (UI shows it via generic banner). need=strava now auto-picks Adidas (83.5 mi, ATHLETE_DATA).
 NOTE B: optional `fit` event {shoes[], comparison{claimed,text}, profile[Fact], guidance[{text,tier}], guidance_status, context_sent}; render only if trivial, else the banner covers it. DEMO: "Comfort-Filter Primacy" law is the honest answer to "1080 vs 9060".
+
+## B (Jay) - docs + backup screenshots - 15:55
+DONE: DEMO.md rewritten for the agreed plan (present from localhost:8000; Strava run on the Adidas -> WAIT; typed 410 mi run -> WAIT; HOLIDAY50 code check as the closer; do not click Send report; break-glass table). QA.md: Q7 now "all eight tools" incl. axioms_ground, Q4 says exactly what Fit Lab sends to Axioms, new Q13 Fit Lab and Q14 public link = REPLAY. docs/screenshots/replay-top.png + replay-verdict.png from a REPLAY run. Docs and images only: no code changed. teammate-branch == main.
+NEXT: nothing queued. Not done (left alone after your freeze): titles for the fit_lab / replay_public_link banners (they render with the generic title), a card for the `fit` event, README mention of Fit Lab.
+BLOCKED: none.

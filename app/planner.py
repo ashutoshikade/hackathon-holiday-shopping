@@ -349,6 +349,23 @@ async def run(em: Emits, hub: McpHub, params: dict[str, Any]) -> None:
     await em.emit("budget", r.budget.event())
     shoe_model, retailers = load_retailers(params.get("product_url"))
     need, threshold, shoe_name = await r.step_need(shoe_model)
+    if (params.get("need") == "strava") and "strava_unavailable" not in r.banners:
+        try:
+            from app.fit import build_fit
+            fit = await hub.traced("strava", "Fit Lab: your shoes + 12-mo runs", {"source": "strava"},
+                                   build_fit(hub, None), lambda x: (x is not None, None if x else "no_data"))
+            if fit:
+                await em.emit("fit", fit)
+                top = next((x for x in fit["shoes"] if x["runs"]), None)
+                msg = "Fit Lab (your own runs, shown only to you): "
+                if top:
+                    msg += f"{top['name']}: {top['runs']} runs, {top['miles']} mi, {top['pace']}, cadence {top['cadence_spm']} spm. "
+                if fit["guidance"]:
+                    msg += f"Axioms ({fit['guidance'][0]['tier']}): {fit['guidance'][0]['text'][:110]} "
+                msg += fit["comparison"]["text"]
+                await r.banner("info", "fit_lab", msg)
+        except Exception as e:  # Fit Lab must never break the buy/wait run
+            r.flag("Fit Lab", f"Could not analyse your runs ({type(e).__name__}).")
     if not retailers:
         r.flag("Where to buy", "No product URL given and config/hero.yaml is missing.")
         rows: list[dict] = []

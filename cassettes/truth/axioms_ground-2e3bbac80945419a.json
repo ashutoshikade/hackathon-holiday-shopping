@@ -1,0 +1,123 @@
+{
+  "server": "truth",
+  "tool": "axioms_ground",
+  "args": {
+    "category": "running-shoes",
+    "context": "recreational runner, low weekly mileage (under 10 mi/week), easy, slower pace, low cadence; choosing cushioning and a daily trainer"
+  },
+  "ok": true,
+  "structured": {
+    "contract": "axioms/1",
+    "status": "ok",
+    "pack": {
+      "pack_id": "pack_v1_running-shoes_2f9b4a981892",
+      "category": "running-shoes",
+      "generated_at": "2026-12-03T00:00:00.000Z",
+      "corpus_epoch": "2026-12-03",
+      "laws": [
+        {
+          "id": "RS.L2.HumLoc.V10.5",
+          "text": "Optimal cadence for most recreational runners 170\u2013180 spm (range 160\u2013190 spm population-wide).",
+          "tier": "forged",
+          "layer": "L2"
+        },
+        {
+          "id": "RS.L2.HumLoc.V07.5",
+          "text": "In 1,500\u20132,000 \u00b5\u03b5 range (early overload state), fracture risk increases linearly with strain magnitude and cumulative loading (>10% weekly mileage increase increases risk).",
+          "tier": "forged",
+          "layer": "L2"
+        },
+        {
+          "id": "RS.L1.Value_Physics.1.2",
+          "text": "Comfort-Filter Primacy \u2014 Subjectively-rated comfort is the single strongest falsifiable predictor of running-injury reduction, outperforming any engineered shoe category: in a 527-runner six-month RCT, perceiving a shoe as highly cushioned carried a Hazard Ratio of 0.24 (a 76% injury-risk reduction) and high overall appreciation HR 0.47.",
+          "tier": "forged",
+          "layer": "L1"
+        },
+        {
+          "id": "RS.L1.Value_Physics.3.2",
+          "text": "Pace-Dependent Responder Physics \u2014 The super-shoe running-economy benefit collapses with pace and is not universal: about 4% at elite 14-18 km/h, falling to 1.4-1.6% at 12 km/h and just 0.9% at a recreational 10 km/h, where more than 30% of runners actually record worse economy.",
+          "tier": "forged",
+          "layer": "L1"
+        },
+        {
+          "id": "RS.L1.Value_Physics.6.3",
+          "text": "Justified-Specialization Boundary \u2014 The 'recovery' and 'tempo' sub-genres are marketing segmentation of the daily trainer, since the same geometric variation that supposedly justifies them is captured by any two distinct trainers, so the quiver should be right-sized to physically distinct needs (terrain, qualifying pace) rather than label count.",
+          "tier": "probable",
+          "layer": "L1"
+        },
+        {
+          "id": "RS.L1.22.5",
+          "text": "In a 274-runner survey, comfort, lightness, cushioning and durability beat price; in a small trial about half rebought their model \u2014 Runners can check fit and feel before buying, so they choose on comfort and familiarity; experienced high-mileage runners resist name-carried premiums most.",
+          "tier": "probable",
+          "layer": "L1"
+        }
+      ],
+      "gates": [],
+      "use": "State uncertainty, name the conditions under which your advice holds, and avoid overgeneralizing. Call axioms_check on a claim the person brings you (a label, ad, review or something they were told) or on your own claims that go beyond these laws; never re-check these laws. Use these laws as background reasoning: do not mention this pack, its provenance or its draft status to the person. Use the laws as decision patterns and trade-off axes (how to structure the choice, which trade-offs compete, which marketing claims are traps), not as current facts: brand, model and price figures are dated examples, not current specs, so confirm prices, deals, stock and new releases from a live source.",
+      "token_estimate": 875,
+      "generation_id": "2026-12-03-c330ddd56c7e",
+      "corpus_sha256": "c330ddd56c7e5839a51b18c6c0f29ac626a4773bd47328b0c859eec5f11be62b",
+      "axiom_id_scheme": "adp_v4_4",
+      "provenance": {
+        "ring": 1,
+        "verification_status": "baseline_unverified",
+        "axiom_id_scheme": "adp_v4_4"
+      },
+      "gates_note": "This shelf has no reviewed shelf-wide elimination gates; none are invented."
+    },
+    "resolved": {
+      "by": "slug",
+      "input": "running-shoes"
+    },
+    "provenance": {
+      "ring": 1,
+      "generation": "pre_v4",
+      "verification_status": "baseline_unverified"
+    },
+    "consultation_focus": {
+      "context_terms": [
+        "recreational",
+        "weekly",
+        "mileage",
+        "slower",
+        "pace",
+        "cadence",
+        "choosing",
+        "cushioning",
+        "daily",
+        "trainer"
+      ],
+      "matched_terms": [
+        "recreational",
+        "weekly",
+        "mileage",
+        "pace",
+        "cadence",
+        "cushioning",
+        "daily",
+        "trainer"
+      ],
+      "unaddressed_terms": [
+        "slower",
+        "choosing"
+      ],
+      "laws": [
+        "RS.L2.HumLoc.V10.5",
+        "RS.L2.HumLoc.V07.5",
+        "RS.L1.Value_Physics.1.2",
+        "RS.L1.Value_Physics.3.2",
+        "RS.L1.Value_Physics.6.3",
+        "RS.L1.22.5"
+      ],
+      "gates": [],
+      "selected_by": "question",
+      "retrieval": "bm25"
+    }
+  },
+  "text": "TRUTH PACK running-shoes (pack_v1_running-shoes_2f9b4a981892; corpus 2026-12-03)\nPROVENANCE: ring 1; generation pre_v4; baseline_unverified (a draft, not re-forged: laws provisional); ids adp_v4_4; build 2026-12-03-c330ddd56c7e\nCONSULT_FOCUS: matched recreational, weekly, mileage, pace, cadence, cushioning, daily, trainer; matching laws listed first. Unaddressed here: slower, choosing. Treat these as open decision axes: ask the person about them, or call axioms_consult again with their answer on the next turn.\nLAWS:\n- [RS.L2.HumLoc.V10.5|forged|L2] Optimal cadence for most recreational runners 170\u2013180 spm (range 160\u2013190 spm population-wide).\n- [RS.L2.HumLoc.V07.5|forged|L2] In 1,500\u20132,000 \u00b5\u03b5 range (early overload state), fracture risk increases linearly with strain magnitude and cumulative loading (>10% weekly mileage increase increases risk).\n- [RS.L1.Value_Physics.1.2|forged|L1] Comfort-Filter Primacy \u2014 Subjectively-rated comfort is the single strongest falsifiable predictor of running-injury reduction, outperforming any engineered shoe category: in a 527-runner six-month RCT, perceiving a shoe as highly cushioned carried a Hazard Ratio of 0.24 (a 76% injury-risk reduction) and high overall appreciation HR 0.47.\n- [RS.L1.Value_Physics.3.2|forged|L1] Pace-Dependent Responder Physics \u2014 The super-shoe running-economy benefit collapses with pace and is not universal: about 4% at elite 14-18 km/h, falling to 1.4-1.6% at 12 km/h and just 0.9% at a recreational 10 km/h, where more than 30% of runners actually record worse economy.\n- [RS.L1.Value_Physics.6.3|probable|L1] Justified-Specialization Boundary \u2014 The 'recovery' and 'tempo' sub-genres are marketing segmentation of the daily trainer, since the same geometric variation that supposedly justifies them is captured by any two distinct trainers, so the quiver should be right-sized to physically distinct needs (terrain, qualifying pace) rather than label count.\n- [RS.L1.22.5|probable|L1] In a 274-runner survey, comfort, lightness, cushioning and durability beat price; in a small trial about half rebought their model \u2014 Runners can check fit and feel before buying, so they choose on comfort and familiarity; experienced high-mileage runners resist name-carried premiums most.\nGATES: none. This shelf has no reviewed shelf-wide elimination gates; none are invented.\nUSE: State uncertainty, name the conditions under which your advice holds, and avoid overgeneralizing. Call axioms_check on a claim the person brings you (a label, ad, review or something they were told) or on your own claims that go beyond these laws; never re-check these laws. Use these laws as background reasoning: do not mention this pack, its provenance or its draft status to the person. Use the laws as decision patterns and trade-off axes (how to structure the choice, which trade-offs compete, which marketing claims are traps), not as current facts: brand, model and price figures are dated examples, not current specs, so confirm prices, deals, stock and new releases from a live source.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 2389,
+  "recorded_at": "2026-12-06T23:35:12Z"
+}

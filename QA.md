@@ -1,7 +1,5 @@
 # Judge Q&A: 10 likely questions, honest answers
 
-Lines marked CONFIRM depend on what is wired at freeze; check them with Ash at 3:50 and edit.
-
 **1. Why is there no LLM in the core path?**
 The verdict is a small set of fixed rules over tool outputs (`app/verdict.py`), so the same facts always give the same answer and nothing can be made up. A model could write nicer sentences, but it could also write a saving that doesn't exist, and the house rule is no hallucinated savings.
 
@@ -21,7 +19,7 @@ A budget guard allows at most 3 promo-cap calls per run and holds 6 in reserve f
 Because the honest answer is often "not yet". If your shoes are well short of the replacement range, or there is no verified code that applies to your shoe, buying today isn't the best move, and the verdict says what would change it.
 
 **7. How do you use the SimplyCodes deals tools?**
-Today the run calls `get_merchant_verification` for every store (free), uses the result to rank stores and skip ones with no working codes, then calls `get_merchant_codes` only for up to two finalists. CONFIRM: `axioms_resolve_checkout` for the checkout hand-off, `verify_promo_code` for a code the shopper pastes in, and `report_code_outcome` after checkout. If any of those is not wired at freeze, say so: "three of five are in the run; the other two are next."
+All five. Every run calls `get_merchant_verification` for each store (free), uses it to rank stores and skip ones with no working codes, then calls `get_merchant_codes` for at most two finalists. The other three fire on a click: `axioms_resolve_checkout` for the checkout link, `verify_promo_code` when the shopper pastes a code they found, and `report_code_outcome` after checkout. On the truth server we use `axioms_consult` for the mileage range and `axioms_check` for ad claims; `axioms_ground` is the one tool we don't call. `report_code_outcome` has not been fired live, on purpose: we won't send SimplyCodes a made-up outcome.
 
 **8. Where does the price come from, and what if it's wrong?**
 From the JSON-LD block the store publishes on its own product page, fetched at run time with a timestamp. We never estimate a price. If a page has several sizes or colors we show the lowest in-stock one and say so, and if a store blocks us or publishes no price, the row says "not verified".

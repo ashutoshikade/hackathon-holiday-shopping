@@ -138,7 +138,7 @@ class Run:
         source_txt = "Strava (your account)" if src == "strava" else "typed by you"
         miles_fact = Fact(id="shoe_miles", label="Miles on shoe", value=miles, unit="mi",
                           status=status if miles is not None else Status.UNVERIFIED,
-                          source=source_txt, as_of=as_of)
+                          source=source_txt if miles is not None else "not provided", as_of=as_of)
         mpw_fact = (Fact(id="miles_per_week", label="Weekly miles (4-week avg)", value=round(mpw, 1), unit="mi/wk",
                          status=status, source=source_txt, as_of=as_of) if mpw else None)
 

@@ -64,6 +64,7 @@ class Run:
         self.banners: set[str] = set()
         self.today = datetime.now(timezone.utc).date()
         self.shoe_model: str | None = None
+        self.prices: list[tuple[Fact, str]] = []
 
     async def banner(self, level: str, code: str, message: str) -> None:
         if code in self.banners:
@@ -103,7 +104,12 @@ class Run:
         prof = None
         try:
             from app.need.need import get_need  # B's module
-            prof = await get_need(source, shoe=self.p.get("shoe"), miles=self.p.get("miles"))
+            need_coro = get_need(source, shoe=self.p.get("shoe"), miles=self.p.get("miles"))
+            if source == "strava":  # athlete data: logged as a call, never sent anywhere but Strava
+                prof = await self.hub.traced("strava", "athlete gear + 4-week activities", {"source": "strava"},
+                                             need_coro, lambda r: (bool(r and r.ok), r.error if r and not r.ok else None))
+            else:
+                prof = await need_coro
             if prof is not None and not getattr(prof, "ok", False):
                 if source == "strava":
                     await self.banner("warn", "strava_unavailable",
@@ -143,10 +149,16 @@ class Run:
             except ImportError:
                 proj = V.local_projected_date
             projected = proj(float(miles), mpw, threshold.low, self.today)
-        proj_fact = (Fact(id="projected_date", label=f"Reaches {threshold.low:.0f} mi", value=projected.isoformat(),
-                          status=status, source=f"{source_txt} + {'Axioms consult' if threshold.status == Status.GROUNDED else 'default'} threshold",
-                          as_of=as_of, note="Linear projection at 4-week average pace.")
-                     if projected else None)
+        th_src = "Axioms consult" if threshold.status == Status.GROUNDED else "default"
+        proj_fact = None
+        if miles is not None and float(miles) >= threshold.low:
+            proj_fact = Fact(id="projected_date", label=f"Reached {threshold.low:.0f} mi", value="already past",
+                             status=status, source=f"{source_txt} + {th_src} threshold", as_of=as_of,
+                             note=f"{float(miles):.0f} mi is inside the {threshold.low:.0f}-{threshold.high:.0f} mi window.")
+        elif projected:
+            proj_fact = Fact(id="projected_date", label=f"Reaches {threshold.low:.0f} mi", value=projected.isoformat(),
+                             status=status, source=f"{source_txt} + {th_src} threshold", as_of=as_of,
+                             note="Linear projection at your 4-week average pace.")
         if miles is None:
             self.flag("Shoe mileage", "No Strava data and no miles entered.")
 
@@ -197,8 +209,9 @@ class Run:
             if row["ok"]:
                 wc, tc = s.get("working_count"), s.get("tested_count")
                 trust = Fact(id=f"trust:{row['domain']}", label="SimplyCodes verification",
-                             value=f"{s.get('verdict')}: {wc if wc is not None else '?'} working codes / "
-                                   f"{tc if tc is not None else '?'} tests",
+                             value=f"{s.get('verdict')}: "
+                                   + (f"{wc} working codes" if wc is not None else "no working codes on record")
+                                   + (f" / {tc} checkout tests" if tc is not None else ""),
                              status=Status.VERIFIED, source="SimplyCodes via get_merchant_verification",
                              as_of=s.get("last_verified_at") or utc_now_iso(), note=s.get("capsule"))
                 if s.get("freshness") == "stale":
@@ -286,10 +299,10 @@ class Run:
         for r in targets:
             pp = None
             if get_live_price is not None:
-                try:
-                    pp = await get_live_price(r["product_url"])
-                except Exception:  # B's module failing must not kill the run
-                    pp = None
+                pp = await self.hub.traced(
+                    "page", "store page JSON-LD price", {"url": r["product_url"]},
+                    get_live_price(r["product_url"]),
+                    lambda x: (bool(x and x.ok and x.price is not None), (x.error or "no_price") if x and not (x.ok and x.price is not None) else None))
             if pp is None or not getattr(pp, "ok", False) or getattr(pp, "price", None) is None:
                 why = getattr(pp, "error", None) if pp else ("price module not ready" if get_live_price is None else "error")
                 await self.em.emit("price", PriceEvent(merchant_domain=r["domain"], product_url=r["product_url"]))
@@ -299,9 +312,10 @@ class Run:
                 continue
             fact = Fact(id=f"price:{r['domain']}", label=f"Price at {r['name']}", value=pp.price,
                         unit=pp.currency, status=Status.PAGE_DATA, source=f"{r['domain']} product page (JSON-LD)",
-                        as_of=str(pp.as_of))
+                        as_of=str(pp.as_of), note=getattr(pp, "note", None))
             await self.em.emit("price", PriceEvent(merchant_domain=r["domain"], product_url=r["product_url"],
                                                    price=fact, currency=pp.currency, availability=pp.availability))
+            self.prices.append((fact, r["name"]))
             if r["domain"] == focus_domain:
                 focus = fact
         return focus
@@ -332,6 +346,10 @@ async def run(em: Emits, hub: McpHub, params: dict[str, Any]) -> None:
     names = {row["domain"]: row["name"] for row in rows}
     merchants_ok = [row["domain"] for row in rows if row.get("ok")]
     v = V.decide(need, merchants_ok, deal, price, names)
+    if v.verdict == "WAIT" and need.level == "high" and r.prices:
+        low, where = min(r.prices, key=lambda t: t[0].value)
+        v.reasons.append(f"Your shoes are due, but no verified code applies today. Lowest live page price: "
+                         f"${low.value:.2f} at {where} (store page, read {low.as_of[11:16]} UTC); no saving claimed.")
     await em.emit("verdict", v)
     await em.emit("budget", r.budget.event())
     await em.emit("unverified", UnverifiedEvent(items=r.unverified))

@@ -13,3 +13,6 @@ test:
 
 probe:    ## initialize + tools/list on both servers -> docs/tool_schemas.json
 	uv run python -m scripts.probe
+
+mock:     ## B's mock SSE server
+	uv run uvicorn mock.server:app --port 8001

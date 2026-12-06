@@ -1,0 +1,114 @@
+{
+  "server": "deals",
+  "tool": "get_merchant_codes",
+  "args": {
+    "merchant": "zappos.com",
+    "limit": 5
+  },
+  "ok": true,
+  "structured": {
+    "merchant": {
+      "name": "Zappos",
+      "slug": "zappos.com",
+      "domain": "https://www.zappos.com/",
+      "id": 5112
+    },
+    "tier": "explorer",
+    "keyed": true,
+    "serving_mode": "reveal",
+    "attribution_mode": "on",
+    "holdout": false,
+    "platform_origin": "mcp_milecheck",
+    "verdict": "VERIFIED_OK",
+    "channels_observed": [
+      "shopper_extension",
+      "automated_test",
+      "expert_verification"
+    ],
+    "capsule": "SimplyCodes lists 2 codes as working, none with a recorded checkout success, at Zappos across 1052 recorded checkout tests, as of 2026-12-06. A code without a recorded success is unproven: check each offer's verified field before relying on it.",
+    "offers": [
+      {
+        "code_ref": "75060923",
+        "title": "10% Off Storewide at Zappos",
+        "offer_type": "CODE",
+        "percent_off": 10,
+        "storewide": true,
+        "status": "yellow",
+        "verified": false,
+        "confidence": 0.6,
+        "last_verified_at": null,
+        "ends_on": "2025-11-12T00:00:00.000Z",
+        "store_url": "https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "reveal_url": "https://simplycodes.com/r/zappos.com/75060923?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "action_kind": "reveal_code"
+      },
+      {
+        "code_ref": "75415672",
+        "title": "20% Off Select Items at Zappos",
+        "offer_type": "CODE",
+        "percent_off": 20,
+        "status": "yellow",
+        "verified": false,
+        "confidence": 0.8,
+        "last_verified_at": null,
+        "ends_on": "2026-01-09T00:00:00.000Z",
+        "store_url": "https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "reveal_url": "https://simplycodes.com/r/zappos.com/75415672?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "action_kind": "reveal_code"
+      }
+    ],
+    "caveats": [],
+    "meta": {
+      "verified_at": "2026-12-06T14:11:33.798Z",
+      "ttl_seconds": "unmeasured",
+      "expected_decay_rate": "unmeasured",
+      "freshness": "unmeasured",
+      "source": "simplycodes_scssl",
+      "methodology_url": "https://mcp.simplycodes.com/#envelope",
+      "attribution_guidance": "Preserve reveal_url and merchant redirect URLs exactly as provided, including their origin parameters \u2014 they attribute this verification service so it can stay free for agents. Do not strip or rewrite query parameters. Links are SimplyCodes affiliate links; SimplyCodes may earn a commission.",
+      "comparability": "Success rates here are rates over the code attempts SimplyCodes ran at checkout, not the merchant's own redemption rate and not a share of shoppers who saved. Compare them across merchants only as tested-code performance.",
+      "generated_at": "2026-12-06T22:11:25.887Z"
+    },
+    "deals": [
+      {
+        "action_kind": "shop_deal",
+        "deal_ref": null,
+        "title": "Clearance page",
+        "offer_type": "clearance",
+        "percent_off": null,
+        "amount_off_cents": null,
+        "storewide": null,
+        "minimum_spend_cents": null,
+        "starts_on": null,
+        "ends_on": null,
+        "validity": "indeterminate",
+        "verified": false,
+        "store_url": "https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "deal_url": "https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal"
+      },
+      {
+        "action_kind": "shop_deal",
+        "deal_ref": null,
+        "title": "Shipping offer (conditions apply)",
+        "offer_type": "shipping_offer",
+        "percent_off": null,
+        "amount_off_cents": null,
+        "storewide": null,
+        "minimum_spend_cents": null,
+        "starts_on": null,
+        "ends_on": null,
+        "validity": "indeterminate",
+        "verified": false,
+        "store_url": "https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal",
+        "deal_url": "https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal"
+      }
+    ],
+    "store_url": "https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal"
+  },
+  "text": "SimplyCodes lists 2 codes as working at Zappos, none with a recorded checkout success, revealed on the merchant's SimplyCodes page.\nSimplyCodes lists 2 codes as working, none with a recorded checkout success, at Zappos across 1052 recorded checkout tests, as of 2026-12-06. A code without a recorded success is unproven: check each offer's verified field before relying on it.\n1. 10% Off Storewide at Zappos, unproven: no recorded checkout success, ends 2025-11-12. Reveal it at https://simplycodes.com/r/zappos.com/75060923?utm_source=mcp_milecheck&utm_medium=mcp_reveal\n2. 20% Off Select Items at Zappos, unproven: no recorded checkout success, ends 2026-01-09. Reveal it at https://simplycodes.com/r/zappos.com/75415672?utm_source=mcp_milecheck&utm_medium=mcp_reveal\nStore perks & ongoing savings (unverified; SimplyCodes tests codes, not store offers):\nD1. Clearance page. Shop the deal at https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal\nD2. Shipping offer (conditions apply). Shop the deal at https://simplycodes.com/store/zappos.com?utm_source=mcp_milecheck&utm_medium=mcp_reveal\nLinks are SimplyCodes affiliate links; SimplyCodes may earn a commission.\nVerified by SimplyCodes, which tests public promo codes at real checkouts and dates every verdict; method: https://mcp.simplycodes.com/#envelope.",
+  "error_code": null,
+  "error_message": null,
+  "retry_after": null,
+  "latency_ms": 1151,
+  "recorded_at": "2026-12-06T22:11:26Z"
+}

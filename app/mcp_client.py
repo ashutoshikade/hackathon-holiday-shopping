@@ -245,6 +245,23 @@ class McpHub:
         if self.on_call:
             await self.on_call(ev)
 
+    async def traced(self, server: str, tool: str, args_redacted: dict[str, Any], coro: Awaitable[Any],
+                     ok_fn: Callable[[Any], tuple[bool, str | None]]) -> Any:
+        """Run a non-MCP read (store page, Strava) and log it in the Live Call Log too."""
+        call_id = uuid.uuid4().hex[:8]
+        await self._emit(CallEvent(call_id=call_id, server=server, tool=tool, args_redacted=args_redacted,
+                                   state="started"))
+        t0 = time.monotonic()
+        try:
+            result = await coro
+            ok, err = ok_fn(result)
+        except Exception as e:
+            result, ok, err = None, False, type(e).__name__
+        await self._emit(CallEvent(call_id=call_id, server=server, tool=tool, args_redacted=args_redacted,
+                                   state="ok" if ok else "error", latency_ms=int((time.monotonic() - t0) * 1000),
+                                   error_code=err))
+        return result
+
     async def call(self, server: str, tool: str, args: dict[str, Any]) -> ToolResult:
         call_id = uuid.uuid4().hex[:8]
         promo = tool in PROMO_TOOLS

@@ -96,6 +96,6 @@
   "error_code": null,
   "error_message": null,
   "retry_after": null,
-  "latency_ms": null,
-  "recorded_at": "2026-12-06T21:15:38Z"
+  "latency_ms": 1801,
+  "recorded_at": "2026-12-06T22:11:21Z"
 }

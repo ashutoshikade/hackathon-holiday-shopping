@@ -76,6 +76,12 @@ async def api_run(
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+@app.get("/api/hero")
+async def hero() -> JSONResponse:
+    shoe_model, retailers = planner.load_retailers(None)
+    return JSONResponse({"shoe_model": shoe_model, "retailers": retailers})
+
+
 @app.get("/api/health")
 async def health() -> JSONResponse:
     return JSONResponse({"ok": True, "key_configured": bool(settings.AXIOMS_API_KEY),

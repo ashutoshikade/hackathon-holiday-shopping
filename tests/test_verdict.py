@@ -6,8 +6,11 @@ from app import verdict as V
 from app.models import Fact, Status
 
 ROOT = Path(__file__).resolve().parent.parent
-CONSULT = next((ROOT / "cassettes" / "truth").glob("axioms_consult-*.json"))
-CODES = next((ROOT / "cassettes" / "deals").glob("get_merchant_codes-*.json"))
+from app.mcp_client import cassette_path
+from app.planner import CONSULT_ARGS
+
+CONSULT = cassette_path("truth", "axioms_consult", CONSULT_ARGS)
+CODES = cassette_path("deals", "get_merchant_codes", {"merchant": "roadrunnersports.com", "limit": 5})
 TODAY = date(2026, 12, 6)
 
 

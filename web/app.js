@@ -328,6 +328,9 @@ function renderDeals() {
     } else {
       add(card, el("div", "mt-3 text-slate-600", "No reveal link in this run."));
     }
+    add(card, checkoutBlock(d.merchant_domain, (m && m.name) || d.merchant_domain));
+    const ref = d.proof_capsule && d.proof_capsule.offer && d.proof_capsule.offer.code_ref;
+    if (ref) add(card, reportBlock(d.merchant_domain, String(ref)));
     box.appendChild(card);
   });
 }
@@ -478,13 +481,213 @@ function renderCall(c) {
   add(row, tool);
   add(row, el("span", "text-right text-slate-200", c.latency_ms === null || c.latency_ms === undefined ? "" : String(c.latency_ms)));
   add(row, el("span", "text-right font-bold " + st.cls, st.text));
-  row.title = c.tool + (c.error_code ? " [" + c.error_code + "]" : "") + "\nargs: " + JSON.stringify(c.args_redacted || {});
+  row.title = c.tool + (c.error_code ? " [" + c.error_code + "]" : "") + "\nargs: " + JSON.stringify(maskArgs(c.args_redacted));
   row.dataset.state = c.state; row.dataset.cap = c.counts_toward_promo_cap ? "1" : "";
   log.scrollTop = log.scrollHeight;
   const rows = [...state.calls.values()];
   const errs = rows.filter((r) => r.dataset.state === "error").length;
   const cap = rows.filter((r) => r.dataset.cap).length;
   $("logSummary").textContent = rows.length + " calls · " + cap + " cap · " + errs + " err";
+}
+
+// ---------- on-click actions (JSON endpoints; each fires one MCP tool) ----------
+let hero = null;
+function maskArgs(args) {
+  const a = Object.assign({}, args || {});
+  if (typeof a.promo_code === "string") a.promo_code = a.promo_code.slice(0, 2) + "***";
+  return a;
+}
+function actionMode() { return $("modePick").value; }
+async function postAction(path, body) {
+  if (!state) state = freshState();
+  const mode = actionMode();
+  if (mode && mode !== "mock") body.mode = mode;
+  let data;
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    data = await r.json();
+  } catch (e) {
+    return { ok: false, error_code: "connection_lost", message: "Could not reach the MileCheck server. Nothing was looked up.", calls: [] };
+  }
+  (data.calls || []).forEach(renderCall);
+  if (data.error_code === "rate_capped") showBanner({ level: "error", code: "rate_capped", message: "SimplyCodes promo cap reached; this lookup returned nothing." });
+  return data;
+}
+function modeTag(data) {
+  const m = MODE[data.mode];
+  return el("span", "chip " + (m ? m.cls : "bg-slate-200 text-slate-900 border-slate-700"), m ? m.icon + " " + m.text : "mode not stated");
+}
+function actionError(out, data, what) {
+  const box = el("div", "pop mt-2 rounded-lg border-2 border-red-700 bg-red-50 p-3");
+  add(box, el("div", "font-black text-red-950", "✖ " + what + " did not complete"));
+  const why = data.error_code === "no_cassette" ? "This server is in REPLAY and has no recording of this exact lookup. Nothing is shown."
+            : (data.message || "No reason was given.");
+  add(box, el("div", null, why));
+  if (data.error_code) add(box, el("div", "mono text-xs opacity-70", data.error_code));
+  clear(out).appendChild(box);
+}
+function busy(btn, on, label) {
+  btn.disabled = on;
+  if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || "Asking…"; }
+  else if (btn.dataset.label) btn.textContent = btn.dataset.label;
+}
+const BTN = "rounded-lg border-2 border-slate-800 bg-white hover:bg-slate-100 disabled:opacity-50 font-black px-4 py-2";
+const BTN_DARK = "rounded-lg bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-black px-4 py-2";
+
+/* axioms_resolve_checkout */
+function checkoutBlock(domain, name) {
+  const wrap = el("div", "mt-4 pt-3 border-t-2 border-slate-200");
+  const btn = el("button", BTN, "Get checkout link");
+  btn.type = "button";
+  const out = el("div");
+  add(wrap, btn, el("span", "ml-3 text-sm text-slate-600", "Uses 1 promo-cap call."), out);
+  btn.addEventListener("click", async () => {
+    busy(btn, true);
+    const d = await postAction("/api/checkout", { merchant: domain });
+    busy(btn, false);
+    if (!d.ok) return actionError(out, d, "Checkout link lookup");
+    const box = el("div", "pop mt-2 rounded-lg border-2 border-slate-400 bg-slate-50 p-3 space-y-1");
+    const head = el("div", "flex flex-wrap items-center gap-2");
+    add(head, el("span", "font-black", "SimplyCodes' top-ranked offer at " + name), modeTag(d));
+    add(box, head);
+    if (d.checkout_link && /^https?:\/\//.test(d.checkout_link)) {
+      const a = el("a", "inline-block " + BTN_DARK, "Open offer at SimplyCodes ↗");
+      a.href = d.checkout_link;        // relayed unchanged
+      a.target = "_blank"; a.rel = "noopener";
+      add(box, a);
+      if (d.checkout_link_kind) add(box, el("div", "text-sm text-slate-600", "Link type: " + d.checkout_link_kind));
+      add(box, el("div", "text-sm text-slate-700", "This is SimplyCodes' ranking for the store. It is not a discount we verified for your shoe."));
+    } else {
+      add(box, el("div", "font-bold text-slate-600", "No checkout link was returned: " + NOT_VERIFIED + "."));
+    }
+    const pr = el("div", "flex flex-wrap items-center gap-2 text-sm");
+    if (d.price === null || d.price === undefined) {
+      add(pr, el("span", null, "Price from Axioms: none" + (d.price_status ? " (" + d.price_status + ")" : "") + ". Our price comes from the store page above."));
+    } else {
+      add(pr, el("span", null, "Price field returned by Axioms: " + JSON.stringify(d.price)), chip("UNVERIFIED"));
+    }
+    add(box, pr);
+    clear(out).appendChild(box);
+  });
+  return wrap;
+}
+
+/* report_code_outcome: two clicks on purpose, so a false report can't be sent by accident */
+const OUTCOMES = [["worked", "✔ It worked"], ["failed", "✖ It failed"], ["expired", "◷ It had expired"], ["not_applicable", "⊘ Didn't apply to my item"]];
+function reportBlock(domain, codeRef) {
+  const wrap = el("div", "mt-4 pt-3 border-t-2 border-slate-200");
+  add(wrap, el("div", "font-black", "Used the code at checkout? Tell SimplyCodes what happened."));
+  add(wrap, el("div", "text-sm text-slate-600", "Only report what really happened. This goes into SimplyCodes' record for the next shopper."));
+  const row = el("div", "mt-2 flex flex-wrap gap-2");
+  const confirmRow = el("div", "mt-2 hidden flex flex-wrap items-center gap-3");
+  const out = el("div");
+  let picked = null;
+  const send = el("button", BTN_DARK, "Send report");
+  send.type = "button";
+  const picks = OUTCOMES.map(([value, label]) => {
+    const b = el("button", BTN, label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => {
+      picked = value;
+      picks.forEach((x) => { x.setAttribute("aria-pressed", String(x === b)); x.classList.toggle("bg-slate-200", x === b); x.classList.toggle("bg-white", x !== b); });
+      clear(confirmRow);
+      add(confirmRow, el("span", "font-bold", "Report \"" + label.slice(2) + "\" to SimplyCodes?"), send);
+      confirmRow.classList.remove("hidden");
+    });
+    return b;
+  });
+  picks.forEach((b) => row.appendChild(b));
+  send.addEventListener("click", async () => {
+    if (!picked) return;
+    busy(send, true, "Sending…");
+    const d = await postAction("/api/report", { merchant: domain, code_ref: codeRef, outcome: picked });
+    busy(send, false);
+    if (!d.ok) return actionError(out, d, "Outcome report");
+    const box = el("div", "pop mt-2 rounded-lg border-2 border-slate-400 bg-slate-50 p-3");
+    const head = el("div", "flex flex-wrap items-center gap-2");
+    add(head, el("span", "font-black", d.recorded ? "✔ SimplyCodes recorded your report" : "SimplyCodes did not confirm recording it"), modeTag(d));
+    add(box, head);
+    if (d.received_at) add(box, el("div", "text-sm text-slate-600", "Received " + fmtTime(d.received_at)));
+    if (d.standing_note) add(box, el("div", null, d.standing_note));
+    clear(out).appendChild(box);
+    confirmRow.classList.add("hidden");
+    picks.forEach((x) => { x.disabled = true; });
+  });
+  add(wrap, row, confirmRow, out);
+  return wrap;
+}
+
+/* verify_promo_code */
+const CODE_VERDICT = {
+  VERIFIED_OK:  { icon: "✔", text: "SimplyCodes has seen this code work here", cls: "border-green-700 bg-green-50", chip: "VERIFIED" },
+  CONFIDENT_NO: { icon: "✖", text: "SimplyCodes says this code does not work here", cls: "border-red-700 bg-red-50", chip: "VERIFIED" },
+  UNTESTED:     { icon: "?", text: "Never tested: not a yes, not a no", cls: "border-slate-700 border-dashed bg-slate-100", chip: "UNVERIFIED" },
+  WITHHELD:     { icon: "?", text: "SimplyCodes withheld a verdict", cls: "border-slate-700 border-dashed bg-slate-100", chip: "UNVERIFIED" },
+};
+async function runCodeCheck(ev) {
+  ev.preventDefault();
+  const out = $("codeOut"), btn = $("codeBtn");
+  const merchant = $("codeMerchant").value, code = $("codeInput").value.trim();
+  if (!merchant || !code) { clear(out).appendChild(el("p", "mt-2 font-bold text-red-800", "Pick a store and type the code.")); return; }
+  busy(btn, true);
+  const d = await postAction("/api/verify_code", { merchant: merchant, promo_code: code });
+  busy(btn, false);
+  if (!d.ok) return actionError(out, d, "Code check");
+  const v = CODE_VERDICT[d.verdict] || { icon: "?", text: "SimplyCodes returned: " + (d.verdict || "no verdict"), cls: "border-slate-700 border-dashed bg-slate-100", chip: "UNVERIFIED" };
+  const box = el("div", "pop mt-2 rounded-lg border-4 p-3 space-y-1 " + v.cls);
+  const head = el("div", "flex flex-wrap items-center gap-2");
+  add(head, el("span", "text-2xl font-black", v.icon + " " + v.text), chip(v.chip, "SimplyCodes via verify_promo_code"), modeTag(d));
+  add(box, head);
+  add(box, el("div", "text-sm text-slate-700", "Code " + code.slice(0, 2) + "*** at " + merchant + " · SimplyCodes verdict " + (d.verdict || "none")
+      + (d.verified_at ? " · record dated " + fmtTime(d.verified_at) : " · no date provided")));
+  if (d.capsule) add(box, el("p", null, d.capsule));
+  if (Array.isArray(d.channels_observed) && d.channels_observed.length) add(box, el("div", "text-sm text-slate-600", "How it was observed: " + d.channels_observed.join(", ")));
+  (d.caveats || []).forEach((c) => add(box, el("div", "text-sm text-slate-700", "• " + (typeof c === "string" ? c : JSON.stringify(c)))));
+  if (v.chip === "UNVERIFIED") add(box, el("div", "font-bold", "We will not call this code working."));
+  clear(out).appendChild(box);
+}
+
+/* axioms_check */
+const CLAIM_STATE = { verified: ["✔", "Supported"], refuted: ["✖", "Refuted"], contradicted: ["✖", "Contradicted"] };
+async function runClaimCheck(ev) {
+  ev.preventDefault();
+  const out = $("claimOut"), btn = $("claimBtn");
+  const claim = $("claimInput").value.trim();
+  if (!claim) { clear(out).appendChild(el("p", "mt-2 font-bold text-red-800", "Type or pick a claim first.")); return; }
+  busy(btn, true, "Checking (can take 20 s)…");
+  const d = await postAction("/api/hype", { claim: claim });
+  busy(btn, false);
+  if (!d.ok) return actionError(out, d, "Claim check");
+  const verified = d.display_status === "VERIFIED";
+  const box = el("div", "pop mt-2 rounded-lg border-4 p-3 space-y-2 " + (verified ? "border-green-700 bg-green-50" : "border-slate-700 border-dashed bg-slate-100"));
+  const head = el("div", "flex flex-wrap items-center gap-2");
+  const headline = verified ? "✔ The evidence supports this claim"
+    : d.status === "pending" ? "? Still being graded: no grade yet" : "? Not established by the evidence";
+  add(head, el("span", "text-2xl font-black", headline), chip(verified ? "VERIFIED" : "UNVERIFIED", "Axioms truth server via axioms_check"), modeTag(d));
+  add(box, head);
+  add(box, el("div", "text-sm text-slate-700", "Axioms status: " + (d.status || "none") + (d.graded_at ? " · graded " + fmtTime(d.graded_at) : "")));
+  (d.claims || []).forEach((c) => {
+    const item = el("div", "rounded border-2 border-slate-300 bg-white p-2");
+    const st = CLAIM_STATE[c.state];
+    add(item, el("div", "font-bold", (st ? st[0] + " " + st[1] : "? " + String(c.state || "no state").replace(/_/g, " ")) + (c.tier ? " · tier " + c.tier : "")));
+    if (c.text) add(item, el("div", "text-slate-700", "\"" + c.text + "\""));
+    if (c.plain_truth) add(item, el("div", "mt-1", c.plain_truth));
+    if (c.what_would_change) add(item, el("div", "mt-1 text-sm text-slate-700", "What would change this: " + c.what_would_change));
+    ["qualifier", "condition", "reason"].forEach((k) => { if (c[k]) add(item, el("div", "text-sm text-slate-600", k + ": " + c[k])); });
+    add(box, item);
+  });
+  if (!(d.claims || []).length) add(box, el("div", null, d.reason || "No graded claims were returned."));
+  clear(out).appendChild(box);
+}
+function fillCodeMerchants() {
+  const sel = $("codeMerchant"), keep = sel.value;
+  const rows = state && state.merchants.size ? [...state.merchants.values()].map((m) => ({ name: m.name, domain: m.domain }))
+             : hero && hero.retailers ? hero.retailers : [];
+  clear(sel);
+  rows.forEach((r) => { const o = el("option", null, r.name || r.domain); o.value = r.domain; sel.appendChild(o); });
+  if (!rows.length) sel.appendChild(el("option", null, "no store yet"));
+  if (keep && rows.some((r) => r.domain === keep)) sel.value = keep;
 }
 
 // ---------- lifecycle ----------
@@ -526,7 +729,7 @@ const handlers = {
   call(d) { renderCall(d); },
   budget(d) { state.got.budget = true; renderBudget(d); },
   need(d) { state.got.need = true; state.need = d; renderNeed(d); },
-  merchant(d) { state.got.merchant = true; state.merchants.set(d.domain, d); renderMerchants();
+  merchant(d) { state.got.merchant = true; state.merchants.set(d.domain, d); renderMerchants(); fillCodeMerchants();
                 if (state.got.deal) renderDeals(); if (state.got.price) renderPrices(); },
   deal(d) { state.got.deal = true; state.deals.set(d.merchant_domain, d); renderDeals(); },
   price(d) { state.got.price = true; state.prices.set(d.merchant_domain, d); renderPrices(); },
@@ -594,7 +797,11 @@ async function init() {
   syncNeedFields();
   $("runForm").addEventListener("submit", startRun);
 
-  const hero = (await getJson("/api/hero")) || (await getJson("hero.json"));
+  hero = (await getJson("/api/hero")) || (await getJson("hero.json"));
+  $("codeForm").addEventListener("submit", runCodeCheck);
+  $("claimForm").addEventListener("submit", runClaimCheck);
+  document.querySelectorAll("[data-claim]").forEach((b) => b.addEventListener("click", () => { $("claimInput").value = b.dataset.claim; }));
+  fillCodeMerchants();
   const pick = clear($("heroPick"));
   if (hero && Array.isArray(hero.retailers) && hero.retailers.length) {
     hero.retailers.forEach((r) => { const o = el("option", null, r.name + " (" + r.domain + ")"); o.value = r.product_url; pick.appendChild(o); });
@@ -617,6 +824,16 @@ async function init() {
   } else {
     $("health").textContent = "Server not reachable";
   }
-  if (new URLSearchParams(location.search).get("autorun")) startRun();
+  const dev = new URLSearchParams(location.search);       // dev-only hooks for screenshots
+  if (dev.get("autorun")) startRun();
+  if (dev.get("autoclick")) {
+    const sels = dev.get("autoclick").split(",");
+    const tick = setInterval(() => {
+      if (!state || !state.finished) return;
+      clearInterval(tick);
+      if (dev.get("code")) $("codeInput").value = dev.get("code");
+      sels.forEach((sel, i) => setTimeout(() => { const n = document.querySelector(sel); if (n) n.click(); }, 300 * i));
+    }, 200);
+  }
 }
 init();

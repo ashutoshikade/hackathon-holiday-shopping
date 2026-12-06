@@ -130,6 +130,40 @@
         <h2 id="hVerdict" class="text-xl font-black text-slate-700"><span class="text-slate-400">5</span> Verdict</h2>
         <div id="verdict" class="mt-3"></div>
       </section>
+
+      <section class="bg-white rounded-xl border-2 border-slate-300 p-5" aria-labelledby="hTools">
+        <h2 id="hTools" class="text-xl font-black text-slate-700"><span class="text-slate-400">6</span> Check it yourself before you pay</h2>
+        <div class="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <form id="codeForm" class="rounded-lg border-2 border-slate-400 p-4">
+            <h3 class="text-lg font-black">Found a code somewhere?</h3>
+            <p class="text-slate-700">We ask SimplyCodes whether it has ever worked.</p>
+            <label class="block mt-2"><span class="font-bold">Store</span>
+              <select id="codeMerchant" class="mt-1 w-full rounded-lg border-2 border-slate-400 px-3 py-2 bg-white"></select></label>
+            <label class="block mt-2"><span class="font-bold">Code</span>
+              <input id="codeInput" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" placeholder="e.g. HOLIDAY50"
+                     class="mt-1 w-full rounded-lg border-2 border-slate-400 px-3 py-2 mono uppercase"></label>
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+              <button id="codeBtn" type="submit" class="rounded-lg bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-black px-4 py-2">Check this code</button>
+              <span class="text-sm text-slate-600">Uses 1 promo-cap call.</span>
+            </div>
+            <div id="codeOut" aria-live="polite"></div>
+          </form>
+          <form id="claimForm" class="rounded-lg border-2 border-slate-400 p-4">
+            <h3 class="text-lg font-black">Seen a claim in an ad?</h3>
+            <p class="text-slate-700">We ask the Axioms truth server whether the evidence backs it. Free.</p>
+            <label class="block mt-2"><span class="font-bold">Claim</span>
+              <textarea id="claimInput" rows="3" maxlength="600" placeholder="e.g. Carbon-plated running shoes make every runner 4% faster."
+                        class="mt-1 w-full rounded-lg border-2 border-slate-400 px-3 py-2"></textarea></label>
+            <div class="mt-1 flex flex-wrap gap-2 text-sm">
+              <button type="button" data-claim="Carbon-plated running shoes make every runner 4% faster." class="rounded-full border-2 border-slate-400 px-3 py-0.5 hover:bg-slate-100">Example: "4% faster"</button>
+            </div>
+            <div class="mt-3">
+              <button id="claimBtn" type="submit" class="rounded-lg bg-slate-900 hover:bg-black disabled:opacity-50 text-white font-black px-4 py-2">Check this claim</button>
+            </div>
+            <div id="claimOut" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
     </div>
 
     <!-- RIGHT: the evidence trail -->

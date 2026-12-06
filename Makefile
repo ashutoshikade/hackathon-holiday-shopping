@@ -16,3 +16,6 @@ probe:    ## initialize + tools/list on both servers -> docs/tool_schemas.json
 
 mock:     ## B's mock SSE server
 	uv run uvicorn mock.server:app --port 8001
+
+tunnel:   ## public link (REPLAY for visitors; LIVE only from localhost)
+	cloudflared tunnel --url http://localhost:$(PORT)

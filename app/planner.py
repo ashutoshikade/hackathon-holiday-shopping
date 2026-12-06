@@ -270,7 +270,7 @@ class Run:
                     source="SimplyCodes via get_merchant_codes",
                     as_of=offer.get("last_verified_at") or meta.get("verified_at") or utc_now_iso(),
                     note=f"Applies to: {label}. Success rate {offer.get('success_rate')} over "
-                         f"{offer.get('attempts')} attempts.")
+                         f"{offer.get('attempts')} attempts. {freshness_note(meta)}")
         await self.em.emit("deal", DealEvent(
             merchant_domain=r["domain"], rate=rate,
             proof_capsule={"capsule": s.get("capsule"), "meta": meta, "offer": offer},
@@ -299,10 +299,14 @@ class Run:
         for r in targets:
             pp = None
             if get_live_price is not None:
-                pp = await self.hub.traced(
-                    "page", "store page JSON-LD price", {"url": r["product_url"]},
-                    get_live_price(r["product_url"]),
-                    lambda x: (bool(x and x.ok and x.price is not None), (x.error or "no_price") if x and not (x.ok and x.price is not None) else None))
+                ok_fn = lambda x: (bool(x and x.ok and x.price is not None),
+                                   ((x.error or "no_price") if x else "exception") if not (x and x.ok and x.price is not None) else None)
+                for attempt in range(2):  # one retry: store pages flake occasionally
+                    pp = await self.hub.traced("page", "store page JSON-LD price" + (" (retry)" if attempt else ""),
+                                               {"url": r["product_url"]}, get_live_price(r["product_url"]), ok_fn)
+                    if ok_fn(pp)[0]:
+                        break
+                    await asyncio.sleep(0.5)
             if pp is None or not getattr(pp, "ok", False) or getattr(pp, "price", None) is None:
                 why = getattr(pp, "error", None) if pp else ("price module not ready" if get_live_price is None else "error")
                 await self.em.emit("price", PriceEvent(merchant_domain=r["domain"], product_url=r["product_url"]))
@@ -319,6 +323,16 @@ class Run:
             if r["domain"] == focus_domain:
                 focus = fact
         return focus
+
+
+def freshness_note(meta: dict[str, Any]) -> str:
+    """SimplyCodes' own statement of how long this read stays defensible. Never a default."""
+    fr, ttl = meta.get("freshness"), meta.get("ttl_seconds")
+    if fr == "stale":
+        return "SimplyCodes marks this read stale: treat it as dated."
+    if fr == "measured" and isinstance(ttl, (int, float)):
+        return f"SimplyCodes says this read stays defensible for about {ttl / 3600:.0f} h."
+    return "SimplyCodes has no measured freshness for this read (no shelf life claimed)."
 
 
 def _ts(s: str | None) -> float:

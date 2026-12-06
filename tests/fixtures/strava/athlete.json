@@ -1,0 +1,17 @@
+{
+  "_fixture": "SYNTHETIC. Shaped like Strava swagger DetailedAthlete. Not a real athlete.",
+  "id": 1000001,
+  "username": "synthetic_runner",
+  "resource_state": 3,
+  "firstname": "Test",
+  "lastname": "Runner",
+  "measurement_preference": "feet",
+  "bikes": [
+    {"id": "b900001", "primary": true, "name": "Synthetic Bike", "resource_state": 2, "distance": 1200000, "retired": false}
+  ],
+  "shoes": [
+    {"id": "g900001", "primary": true, "name": "Brooks Ghost 16", "resource_state": 2, "distance": 643738, "retired": false},
+    {"id": "g900002", "primary": false, "name": "Trail Beaters", "resource_state": 2, "distance": 160934, "retired": false},
+    {"id": "g900003", "primary": false, "name": "Old Retired Pair", "resource_state": 2, "distance": 990000, "retired": true}
+  ]
+}

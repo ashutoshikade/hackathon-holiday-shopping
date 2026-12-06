@@ -1,0 +1,12 @@
+{
+  "_fixture": "SYNTHETIC. Shaped like Strava swagger DetailedGear. 643737.6 m = 400.0 mi.",
+  "id": "g900001",
+  "primary": true,
+  "name": "Brooks Ghost 16",
+  "resource_state": 3,
+  "retired": false,
+  "distance": 643737.6,
+  "brand_name": "Brooks",
+  "model_name": "Ghost 16",
+  "description": "synthetic fixture"
+}

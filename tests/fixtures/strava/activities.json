@@ -1,0 +1,11 @@
+{
+  "_fixture": "SYNTHETIC. 'activities' is shaped like Strava swagger SummaryActivity[]. Counted for g900001: 10 + 20 + 5 (untagged) + 5 = 40 mi over 4 weeks = 10.0 mi/wk.",
+  "activities": [
+    {"id": 1, "name": "Synthetic easy run", "type": "Run", "sport_type": "Run", "distance": 16093.44, "moving_time": 5400, "start_date": "2026-12-04T15:00:00Z", "gear_id": "g900001"},
+    {"id": 2, "name": "Synthetic long run", "type": "Run", "sport_type": "Run", "distance": 32186.88, "moving_time": 10800, "start_date": "2026-11-28T15:00:00Z", "gear_id": "g900001"},
+    {"id": 3, "name": "Synthetic untagged trail run", "type": "Run", "sport_type": "TrailRun", "distance": 8046.72, "moving_time": 3600, "start_date": "2026-11-21T15:00:00Z", "gear_id": null},
+    {"id": 4, "name": "Synthetic run in other shoes", "type": "Run", "sport_type": "Run", "distance": 16093.44, "moving_time": 5400, "start_date": "2026-11-18T15:00:00Z", "gear_id": "g900002"},
+    {"id": 5, "name": "Synthetic ride", "type": "Ride", "sport_type": "Ride", "distance": 40000.0, "moving_time": 5400, "start_date": "2026-11-15T15:00:00Z", "gear_id": "b900001"},
+    {"id": 6, "name": "Synthetic treadmill", "type": "VirtualRun", "sport_type": "VirtualRun", "distance": 8046.72, "moving_time": 2700, "start_date": "2026-11-12T15:00:00Z", "gear_id": "g900001"}
+  ]
+}

@@ -99,10 +99,14 @@ async def hype_check(claim: str, mode: str) -> dict[str, Any]:
         args: dict[str, Any] = {"claim": claim, "category": "running-shoes"}
         res = await hub.call("truth", "axioms_check", args)
         t0 = time.monotonic()
-        while res.ok and (res.structured or {}).get("status") == "pending" and mode == "live" \
-                and time.monotonic() - t0 < CHECK_POLL_S:
+        hops = 0
+        while res.ok and (res.structured or {}).get("status") == "pending" \
+                and time.monotonic() - t0 < CHECK_POLL_S and hops < 12:
             s = res.structured or {}
-            await asyncio.sleep(min(max((s.get("retry_after_ms") or 2000) / 1000, 1.0), 5.0))
+            hops += 1
+            if mode == "live":
+                await asyncio.sleep(min(max((s.get("retry_after_ms") or 2000) / 1000, 1.0), 5.0))
+            # replay: the check_id cassette holds the last (graded) poll, so one hop reaches it
             res = await hub.call("truth", "axioms_check", {"check_id": s["check_id"]})
         s = res.structured or {}
         status = s.get("status")

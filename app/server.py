@@ -8,7 +8,7 @@ import time
 import uuid
 from typing import Any, AsyncIterator
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -19,6 +19,16 @@ from app.models import CallEvent, RunFinished, RunStarted
 
 app = FastAPI(title="MileCheck")
 DEFAULT_MODE = os.environ.get("MILECHECK_DEFAULT_MODE", "replay")
+# Requests through the public tunnel carry Cf-Connecting-Ip: they get REPLAY unless explicitly allowed,
+# so nobody with the link can spend the promo cap. The presenter's laptop (localhost) stays LIVE.
+TUNNEL_LIVE = os.environ.get("MILECHECK_TUNNEL_LIVE") == "1"
+
+
+def effective_mode(request: Request, asked: str | None) -> tuple[str, bool]:
+    mode = asked if asked in ("live", "replay") else DEFAULT_MODE
+    if mode == "live" and request.headers.get("cf-connecting-ip") and not TUNNEL_LIVE:
+        return "replay", True
+    return mode, False
 
 
 class Emitter:
@@ -48,6 +58,10 @@ async def run_pipeline(em: Emitter, params: dict[str, Any]) -> None:
     mode = params["mode"]
     t0 = time.monotonic()
     await em.emit("run_started", RunStarted(run_id=run_id, mode="LIVE" if mode == "live" else "REPLAY"))
+    if params.get("downgraded"):
+        await em.emit("banner", {"level": "info", "code": "replay_public_link",
+                                 "message": "Public link: showing a REPLAY of real recorded calls. Live calls run "
+                                            "on the presenter's machine to protect the promo-call cap."})
     hub = McpHub(mode=mode, on_call=em.on_call)
     try:
         await planner.run(em, hub, params)
@@ -62,14 +76,16 @@ async def run_pipeline(em: Emitter, params: dict[str, Any]) -> None:
 
 @app.get("/api/run")
 async def api_run(
+    request: Request,
     product_url: str | None = None,
     need: str = "manual",
     shoe: str | None = None,
     miles: float | None = None,
     mode: str | None = Query(default=None, pattern="^(live|replay)$"),
 ) -> StreamingResponse:
+    eff, downgraded = effective_mode(request, mode)
     params = {"product_url": product_url, "need": need, "shoe": shoe, "miles": miles,
-              "mode": mode or DEFAULT_MODE}
+              "mode": eff, "downgraded": downgraded}
     em = Emitter()
     asyncio.create_task(run_pipeline(em, params))
     return StreamingResponse(em.stream(), media_type="text/event-stream",
@@ -100,31 +116,30 @@ class HypeReq(BaseModel):
     mode: str | None = None
 
 
-def _mode(m: str | None) -> str:
-    m = m or DEFAULT_MODE
-    return m if m in ("live", "replay") else DEFAULT_MODE
+def _mode(request: Request, m: str | None) -> str:
+    return effective_mode(request, m)[0]
 
 
 @app.post("/api/checkout")
-async def api_checkout(req: CheckoutReq) -> JSONResponse:
-    return JSONResponse(await actions.checkout(req.merchant, _mode(req.mode)))
+async def api_checkout(req: CheckoutReq, request: Request) -> JSONResponse:
+    return JSONResponse(await actions.checkout(req.merchant, _mode(request, req.mode)))
 
 
 @app.post("/api/verify_code")
-async def api_verify_code(req: VerifyReq) -> JSONResponse:
-    return JSONResponse(await actions.verify_code(req.merchant, req.promo_code.strip()[:64], _mode(req.mode)))
+async def api_verify_code(req: VerifyReq, request: Request) -> JSONResponse:
+    return JSONResponse(await actions.verify_code(req.merchant, req.promo_code.strip()[:64], _mode(request, req.mode)))
 
 
 @app.post("/api/report")
-async def api_report(req: ReportReq) -> JSONResponse:
+async def api_report(req: ReportReq, request: Request) -> JSONResponse:
     if req.outcome not in ("worked", "failed", "expired", "not_applicable"):
         return JSONResponse({"ok": False, "error_code": "bad_outcome"}, status_code=400)
-    return JSONResponse(await actions.report(req.merchant, req.code_ref, req.outcome, req.issue, _mode(req.mode)))
+    return JSONResponse(await actions.report(req.merchant, req.code_ref, req.outcome, req.issue, _mode(request, req.mode)))
 
 
 @app.post("/api/hype")
-async def api_hype(req: HypeReq) -> JSONResponse:
-    return JSONResponse(await actions.hype_check(req.claim.strip()[:600], _mode(req.mode)))
+async def api_hype(req: HypeReq, request: Request) -> JSONResponse:
+    return JSONResponse(await actions.hype_check(req.claim.strip()[:600], _mode(request, req.mode)))
 
 
 @app.get("/api/hero")
